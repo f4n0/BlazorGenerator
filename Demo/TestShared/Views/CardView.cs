@@ -18,6 +18,20 @@ public class CardView : CardPage<Mock>
   public const string Route = "card";
   public override string Title => "br-labsdev2 Integration - Apps";
 
+  private static readonly Dictionary<object, string> Warehouses = new()
+  {
+    ["AMS"] = "Amsterdam, Netherlands",
+    ["BER"] = "Berlin, Germany",
+    ["DUB"] = "Dublin, Ireland",
+    ["LIS"] = "Lisbon, Portugal",
+    ["LON"] = "London, United Kingdom",
+    ["MAD"] = "Madrid, Spain",
+    ["MIL"] = "Milan, Italy",
+    ["OSL"] = "Oslo, Norway",
+    ["PAR"] = "Paris, France",
+    ["VIE"] = "Vienna, Austria"
+  };
+
   [Inject] public required BackgroundExecutor BackgroundExecutor { get; set; }
 
   protected override Task ConfigureFields(FieldListBuilder<Mock> fields)
@@ -28,6 +42,9 @@ public class CardView : CardPage<Mock>
       .Required()
       .OnLookup(_ => new Dictionary<object, string>
         { { "test", "test <i>view</i>" }, { "test1", "test view 1" } });
+    fields.Add(x => x.WarehouseCode)
+      .Caption("Warehouse")
+      .SearchableLookup(_ => Warehouses, GetWarehouseLabel);
     fields.Add(x => x.Price).OnDrillDown(args => UIServices.DialogService.ShowInfoAsync("DrillDown"));
     fields.Add(x => x.Description).TextInputType(TextInputType.Password).Additional();
 
@@ -53,11 +70,12 @@ public class CardView : CardPage<Mock>
     });
 
     fields.Add(new VisibleField<Mock>().Configure(field => field
-      .FieldType(typeof(string))
-      .Name("stani")
-      .Caption("stani cap")
-      .Get(args => "test field")
+      .FieldType(typeof(float))
+      .Name("formattedPrice")
+      .Caption("Price (read-only)")
+      .Get(args => args.Data.Price)
       .ReadOnly()
+      .DisplayFormat("C2")
     ));
 
     return Task.CompletedTask;
@@ -66,8 +84,12 @@ public class CardView : CardPage<Mock>
   protected override Task LoadData()
   {
     Content = Mock.GetSingleMock();
+    Content.WarehouseCode = "AMS";
     return Task.CompletedTask;
   }
+
+  private static string? GetWarehouseLabel(Mock row) =>
+    row.WarehouseCode is { } code ? Warehouses.GetValueOrDefault(code) : null;
 
   protected override IReadOnlyList<PageActionDefinition> CreatePageActions() =>
   [
@@ -82,8 +104,12 @@ public class CardView : CardPage<Mock>
     new("Thorow Error", Test3),
     new("Lock UI", Test4),
     new("Write Log", Test5Async),
+    new("Show warehouse", ShowWarehouseAsync),
     new("Test6", Test6)
   ];
+
+  private Task ShowWarehouseAsync() =>
+    UIServices.DialogService.ShowInfoAsync($"{GetWarehouseLabel(Content)} ({Content.WarehouseCode})");
 
   public async Task ShowProgress()
   {

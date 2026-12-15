@@ -62,9 +62,22 @@
         </FluentPopover>
       </OverflowTemplate>
     </FluentOverflow>
+    @if (CanOpenPalette)
+    {
+      <FluentButton data-blazorengine-find-action="true" IconStart="@(new Size20.Search())" IconOnly="true"
+                    Appearance="ButtonAppearance.Subtle" Title="@($"{Captions.Instance.FindAction} (Ctrl+K / ⌘K)")"
+                    aria-label="@Captions.Instance.FindAction" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
+                    OnClick="OpenPalette" />
+    }
   </div>
   }
 </div>
+
+@if (_paletteOpen && CanOpenPalette)
+{
+  <ChoicePicker T="PageActionDefinition" Title="@Captions.Instance.FindAction" SearchLabel="@Captions.Instance.SearchActions"
+                Options="PaletteOptions" Closed="ClosePaletteAsync" />
+}
 
 @if (Context is BlazorEngineComponentBase page)
 {

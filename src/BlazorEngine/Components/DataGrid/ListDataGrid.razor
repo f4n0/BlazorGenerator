@@ -82,6 +82,7 @@
               <TemplateColumn @key="field.Name" Context="data" Title="@field.Caption" Sortable="canFilter"
                               SortBy="@(canFilter ? GridSort<T>.ByAscending(row => field.GetGridValue(row)) : null)"
                               Filtered="@FieldFilters.ContainsKey(field.Name)" ColumnOptions="@(canFilter ? ColumnFilter(field) : null)"
+                              Align="@(field.IsNumeric && field.CustomContent is null && field.LookupLabel is null ? DataGridCellAlignment.End : DataGridCellAlignment.Start)"
                               Width="auto" MinWidth="96px">
                 <ChildContent><GridField Data="data" Field="field" T="T" /></ChildContent>
               </TemplateColumn>

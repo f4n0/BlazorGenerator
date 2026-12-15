@@ -19,6 +19,51 @@ else if (Field.CustomContent != null)
         @Field.CustomContent.Invoke(Data, Field)
     </FluentField>
 }
+else if (ShowReadOnlyValue)
+{
+    <FluentField LabelTemplate="@LabelContent" LabelPosition="LabelPosition.Before" LabelWidth="20%"
+                 Style="width: 100%; margin: 0;">
+        <div class="form-field-readonly @Field.CssClass" style="@(_commonAttributes["style"])">
+            @if (GetIcon(CurrentValue) is { } icon)
+            {
+                <FluentIcon Value="@icon" />
+            }
+            else
+            {
+                @Field.GetDisplayText(Data, CurrentValue)
+            }
+        </div>
+    </FluentField>
+}
+else if (Field.UsesSearchableLookup)
+{
+    var label = Field.GetDisplayText(Data, CurrentValue);
+    <FluentField LabelTemplate="@LabelContent" ForId="@_id" Required="@Field.Required"
+                 LabelPosition="LabelPosition.Before" LabelWidth="20%" Style="width: 100%; margin: 0;">
+        <div class="form-field-lookup">
+            @if (Field.ReadOnly)
+            {
+                <span class="form-field-readonly">@label</span>
+            }
+            else
+            {
+                <FluentButton Id="@_id" Class="form-field-lookup-button" IconEnd="@LookupIcon" Label="@label"
+                              Appearance="ButtonAppearance.Outline" OnClick="OpenSearchableLookup" aria-haspopup="dialog"
+                              aria-label="@($"{Field.Caption}: {label}")" aria-invalid="@(ErrorMessage is not null ? "true" : null)"
+                              aria-describedby="@(ErrorMessage is not null ? $"{_id}-error" : null)" />
+            }
+            @if (Field.OnDrillDown is not null)
+            {
+                @DrillDownOrLookup()
+            }
+        </div>
+    </FluentField>
+    @if (_lookupOptions is not null)
+    {
+        <ChoicePicker T="object" Title="@Field.Caption" SearchLabel="@Captions.Instance.SearchOptions"
+                      Options="_lookupOptions" Closed="CloseSearchableLookup" />
+    }
+}
 else
 {
     <div class="form-field-input" @onclick="GenericOnClick">

@@ -1,0 +1,16 @@
+.form-field-readonly {
+    padding-block: 4px;
+    overflow-wrap: anywhere;
+}
+
+.form-field-lookup {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+}
+
+.form-field-lookup ::deep .form-field-lookup-button {
+    flex: 1;
+    min-width: 0;
+    justify-content: space-between;
+}

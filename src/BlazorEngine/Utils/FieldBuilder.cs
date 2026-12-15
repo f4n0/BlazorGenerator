@@ -89,6 +89,13 @@ public class FieldBuilder<T>(VisibleField<T> field)
     return this;
   }
 
+  /// <summary>Formats display text without changing the model value used for filtering, sorting, or export.</summary>
+  public FieldBuilder<T> DisplayFormat(string format)
+  {
+    field.DisplayFormat = format;
+    return this;
+  }
+
   public FieldBuilder<T> Immediate(bool immediate = true)
   {
     field.Immediate = immediate;
@@ -146,6 +153,15 @@ public class FieldBuilder<T>(VisibleField<T> field)
   public FieldBuilder<T> OnLookup(Func<T, Dictionary<object, string>?>? lookupFunc)
   {
     field.OnLookup = lookupFunc;
+    field.LookupLabel = null;
+    return this;
+  }
+
+  /// <summary>Loads plain-text options on open and displays a friendly label for the stored key.</summary>
+  public FieldBuilder<T> SearchableLookup(Func<T, Dictionary<object, string>?> options, Func<T, string?> selectedLabel)
+  {
+    field.OnLookup = options ?? throw new ArgumentNullException(nameof(options));
+    field.LookupLabel = selectedLabel ?? throw new ArgumentNullException(nameof(selectedLabel));
     return this;
   }
 

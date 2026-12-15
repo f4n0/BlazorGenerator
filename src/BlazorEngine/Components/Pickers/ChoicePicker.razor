@@ -1,0 +1,143 @@
+@using Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
+@using Microsoft.FluentUI.AspNetCore.Components.Utilities
+@typeparam T
+@implements IDisposable
+@inject IJSRuntime JSRuntime
+
+<dialog @ref="_dialog" class="engine-picker" aria-labelledby="@TitleId">
+  <div class="engine-picker-header">
+    <h2 id="@TitleId">@Title</h2>
+    <FluentButton IconOnly="true" IconStart="@CloseIcon" Appearance="ButtonAppearance.Subtle"
+                  Title="@Captions.Instance.Close" OnClick="CloseAsync" />
+  </div>
+  <input class="engine-picker-search" type="text" placeholder="@SearchLabel" aria-label="@SearchLabel"
+         role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="@ListId"
+         aria-activedescendant="@(_activeIndex >= 0 ? OptionId(_activeIndex) : null)"
+         autocomplete="off" autofocus @oninput="SearchChanged" @onkeydown="HandleKeyAsync" />
+  <div class="engine-picker-results" role="listbox" id="@ListId" aria-label="@Title">
+    @for (var index = 0; index < _matches.Count; index++)
+    {
+      var option = _matches[index];
+      <button type="button" class="engine-picker-option" id="@OptionId(index)" role="option" tabindex="-1"
+              aria-selected="@(index == _activeIndex ? "true" : "false")" disabled="@option.Disabled"
+              @onclick="@(() => ChooseAsync(option))">
+        @if (option.Icon is not null)
+        {
+          <FluentIcon Value="@option.Icon" />
+        }
+        <span class="engine-picker-label">@option.Label</span>
+        @if (!string.IsNullOrWhiteSpace(option.Group))
+        {
+          <span class="engine-picker-group">@option.Group</span>
+        }
+      </button>
+    }
+  </div>
+  @if (_matches.Count == 0)
+  {
+    <p class="engine-picker-empty" role="status">@Captions.Instance.NoMatchingOptions</p>
+  }
+  else if (_hasMore)
+  {
+    <p class="engine-picker-empty" role="status">@string.Format(Captions.Instance.PickerMoreResults, ResultLimit)</p>
+  }
+</dialog>
+
+@code {
+  [Parameter, EditorRequired] public required string Title { get; set; }
+  [Parameter, EditorRequired] public required string SearchLabel { get; set; }
+  [Parameter, EditorRequired] public required IReadOnlyList<PickerOption<T>> Options { get; set; }
+  [Parameter] public EventCallback<PickerOption<T>?> Closed { get; set; }
+
+  private static readonly Icon CloseIcon = new Size16.Dismiss();
+  private const int ResultLimit = 100;
+  private readonly string _id = Identifier.NewId();
+  private string TitleId => $"{_id}-title";
+  private string ListId => $"{_id}-list";
+  private string OptionId(int index) => $"{_id}-{index}";
+  private ElementReference _dialog;
+  private DotNetObjectReference<ChoicePicker<T>>? _callback;
+  private List<PickerOption<T>> _matches = [];
+  private PickerOption<T>? _choice;
+  private string _query = string.Empty;
+  private int _activeIndex = -1;
+  private bool _scrollToActive;
+  private bool _closing;
+  private bool _hasMore;
+
+  protected override void OnParametersSet()
+  {
+    var active = _activeIndex >= 0 ? _matches[_activeIndex] : null;
+    Filter();
+    _activeIndex = active is { Disabled: false } ? _matches.IndexOf(active) : -1;
+  }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender)
+    {
+      _callback = DotNetObjectReference.Create(this);
+      await JSRuntime.InvokeVoidAsync("blazorEngineOpenPicker", _dialog, _callback);
+    }
+
+    if (_scrollToActive)
+    {
+      _scrollToActive = false;
+      await JSRuntime.InvokeVoidAsync("blazorEngineScrollPicker", _dialog);
+    }
+  }
+
+  private void Filter()
+  {
+    var words = _query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    _matches = Options.Where(option => words.All(word => option.Label.Contains(word, StringComparison.OrdinalIgnoreCase)
+      || option.Group?.Contains(word, StringComparison.OrdinalIgnoreCase) == true)).Take(ResultLimit + 1).ToList();
+    _hasMore = _matches.Count > ResultLimit;
+    if (_hasMore) _matches.RemoveAt(ResultLimit);
+  }
+
+  private void SearchChanged(ChangeEventArgs args)
+  {
+    _query = args.Value?.ToString() ?? string.Empty;
+    Filter();
+    _activeIndex = string.IsNullOrWhiteSpace(_query) ? -1 : _matches.FindIndex(option => !option.Disabled);
+    _scrollToActive = _activeIndex >= 0;
+  }
+
+  private Task HandleKeyAsync(KeyboardEventArgs args)
+  {
+    if (args.Key == "Enter" && !args.Repeat && _activeIndex >= 0) return ChooseAsync(_matches[_activeIndex]);
+    if (args.Key is not ("ArrowDown" or "ArrowUp")) return Task.CompletedTask;
+
+    var step = args.Key == "ArrowDown" ? 1 : -1;
+    var start = _activeIndex < 0 && step < 0 ? _matches.Count : _activeIndex;
+    for (var index = start + step; index >= 0 && index < _matches.Count; index += step)
+    {
+      if (_matches[index].Disabled) continue;
+      _activeIndex = index;
+      _scrollToActive = true;
+      break;
+    }
+
+    return Task.CompletedTask;
+  }
+
+  private Task ChooseAsync(PickerOption<T> option)
+  {
+    if (_closing || option.Disabled) return Task.CompletedTask;
+    _choice = option;
+    return CloseAsync();
+  }
+
+  private async Task CloseAsync()
+  {
+    if (_closing) return;
+    _closing = true;
+    await JSRuntime.InvokeVoidAsync("blazorEngineClosePicker", _dialog);
+  }
+
+  [JSInvokable]
+  public Task PickerClosedAsync() => Closed.InvokeAsync(_choice);
+
+  public void Dispose() => _callback?.Dispose();
+}

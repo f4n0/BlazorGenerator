@@ -19,6 +19,11 @@ public class Captions
   public string Discard { get; set; } = "Discard";
   public string Cancel { get; set; } = "Cancel";
   public string Search { get; set; } = "Search";
+  public string FindAction { get; set; } = "Find action";
+  public string SearchActions { get; set; } = "Search page actions";
+  public string SearchOptions { get; set; } = "Search options";
+  public string NoMatchingOptions { get; set; } = "No matches";
+  public string PickerMoreResults { get; set; } = "Showing the first {0} matches. Type to narrow the results.";
   public string ClearFilters { get; set; } = "Clear filters";
   public string Loading { get; set; } = "Loading…";
   public string NoColumns { get; set; } = "No columns to display";

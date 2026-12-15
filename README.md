@@ -63,6 +63,7 @@ public class Products : ListPage<Product>
 ```
 
    Page actions use outlined buttons by default. Set `Appearance = ButtonAppearance.Primary` on an action to emphasize it.
+   Use **Find action** or **Ctrl+K / ⌘K** to find and run actions on the current page, including overflow and grouped actions.
 
 3. **Register menu entries in your host**. Blazor's normal Router still handles page routes; a page does not have
    to be in the menu to be routable or used as a modal/edit form.
@@ -87,6 +88,10 @@ Run default, and menu icons keep the Filled Balloon default.
 
 For `GetAsync` fields, supply `.GridValue(row => row.Name)` if the column needs to participate in search, sorting,
 filters, or Excel export. The grid doesn't call async display getters for those operations.
+Use `.DisplayFormat("C2")` or `.DisplayFormat("d")` to format numbers or dates in grids and read-only fields without
+changing the underlying values. For longer lookups, use `.SearchableLookup(loadOptions, selectedLabel)`: options
+are loaded when opened, values remain keys, and `selectedLabel` renders the current key as friendly text.
+Existing `.OnLookup(...)` menus are unchanged.
 `ShowButtons` controls the built-in New, Edit, and Delete actions; custom actions and export are configured separately.
 
 Opt in to draft-based grid editing with `GridEditOptions<T>`. On a `ListPage<T>`, override `Editing` and supply

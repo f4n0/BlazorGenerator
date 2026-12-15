@@ -14,16 +14,17 @@ else
 {
   var href = Field.Href?.Invoke(Data);
   var icon = _value as Icon ?? (_value as Type)?.ToFluentIcon();
+  var text = icon is null ? Field.GetDisplayText(Data, _value) : null;
   if (!string.IsNullOrEmpty(href))
   {
-    <a href="@href" title="@_value" style="@TextCss()">
+    <a href="@href" title="@text" style="@TextCss()">
       @if (icon is not null)
       {
         <FluentIcon Value="@icon" />
       }
       else
       {
-        @_value
+        @text
       }
     </a>
   }
@@ -31,13 +32,13 @@ else
   {
     <FluentIcon Value="@icon" />
   }
-  else if (_value is bool enabled)
+  else if (_value is bool enabled && Field.LookupLabel is null)
   {
-    <span role="img" aria-label="@(enabled ? Captions.Instance.Yes : Captions.Instance.No)">@(enabled ? "✓" : "–")</span>
+    <span role="img" aria-label="@text">@(enabled ? "✓" : "–")</span>
   }
   else
   {
-    <span title="@_value" style="@TextCss()">@_value</span>
+    <span title="@text" style="@TextCss()">@text</span>
   }
 }
 

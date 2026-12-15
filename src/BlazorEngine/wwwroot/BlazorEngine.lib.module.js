@@ -5,7 +5,52 @@ export const beforeWebStart = fluentUI.beforeWebStart;
 export const beforeServerStart = fluentUI.beforeServerStart;
 export const beforeWebAssemblyStart = fluentUI.beforeWebAssemblyStart;
 
+let actionShortcutRegistered = false;
+
+function registerActionShortcut() {
+  if (actionShortcutRegistered) return;
+  actionShortcutRegistered = true;
+
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.repeat || event.isComposing || event.shiftKey || event.altKey ||
+        !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+    if (event.composedPath().some(node => node instanceof HTMLElement && node.isContentEditable)) return;
+    if (document.querySelector('dialog[open]') ||
+        [...document.querySelectorAll('fluent-dialog, fluent-drawer, fluent-overlay')].some(node =>
+          node.hasAttribute('open') || node.shadowRoot?.querySelector('dialog[open], :popover-open'))) return;
+
+    const buttons = [...document.querySelectorAll('[data-blazorengine-find-action]')]
+      .filter(button => button.getClientRects().length > 0);
+    const page = event.target instanceof Element ? event.target.closest('main') : null;
+    const button = buttons.find(button => page?.contains(button)) ?? buttons[0];
+    if (!button) return;
+
+    event.preventDefault();
+    button.click();
+  });
+}
+
 function initialize() {
+  registerActionShortcut();
+
+  window.blazorEngineOpenPicker = (dialog, callback) => {
+    if (!dialog?.isConnected || dialog.open) return;
+    dialog.addEventListener('close', () => {
+      if (dialog.isConnected) void callback.invokeMethodAsync('PickerClosedAsync');
+    }, { once: true });
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'Escape') event.stopPropagation();
+      if (event.target instanceof HTMLInputElement && ['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) {
+        event.preventDefault();
+      }
+    });
+    dialog.showModal();
+  };
+
+  window.blazorEngineClosePicker = dialog => dialog?.close();
+  window.blazorEngineScrollPicker = dialog =>
+    dialog?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+
   window.scrollToEnd = element => {
     if (element) element.scrollTop = element.scrollHeight;
   };

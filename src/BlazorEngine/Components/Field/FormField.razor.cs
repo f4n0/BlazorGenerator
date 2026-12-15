@@ -1,4 +1,5 @@
 using BlazorEngine.Models;
+using BlazorEngine.Components.Pickers;
 using BlazorEngine.Utils;
 using Microsoft.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
@@ -24,6 +25,7 @@ public partial class FormField<T>
 
   private FluentMenu? _lookupMenu;
   private bool _lookupOpen;
+  private PickerOption<object>[]? _lookupOptions;
 
   [Parameter] public required VisibleField<T> Field { get; set; }
   [Parameter] public required T Data { get; set; }
@@ -34,6 +36,8 @@ public partial class FormField<T>
   [Parameter] public string? ErrorMessage { get; set; }
 
   private bool EffectiveShowLabel => ShowLabel && Field.FieldType != typeof(Action);
+  private bool ShowReadOnlyValue => Field.ReadOnly && !Field.IsPassword && Field.FieldType != typeof(Action)
+                                   && Field.OnDrillDown is null && (Field.OnLookup is null || Field.UsesSearchableLookup);
 
   private Dictionary<Type, RenderFragment> TypeSwitch => _typeSwitch ??= new Dictionary<Type, RenderFragment>
   {
@@ -88,6 +92,19 @@ public partial class FormField<T>
       : Task.CompletedTask;
   }
 
+  private void OpenSearchableLookup()
+  {
+    if (Field.ReadOnly || _lookupOptions is not null) return;
+    _lookupOptions = Field.OnLookup?.Invoke(Data)?.Select(option => new PickerOption<object>(option.Key, option.Value))
+      .ToArray() ?? [];
+  }
+
+  private void CloseSearchableLookup(PickerOption<object>? choice)
+  {
+    _lookupOptions = null;
+    if (choice is not null && !Field.ReadOnly) SetFieldValue(choice.Value);
+  }
+
   private RenderFragment NumberField<TNumber>(Func<object?, TNumber> convert) => builder =>
   {
     builder.OpenComponent<FluentNumberInput<TNumber>>(0);
@@ -105,6 +122,8 @@ public partial class FormField<T>
   protected override Task OnParametersSetAsync()
   {
     if (IsTableCell) return Task.CompletedTask;
+    if (!ReferenceEquals(_currentValueField, Field) || !EqualityComparer<T>.Default.Equals(_currentValueData, Data))
+      _lookupOptions = null;
 
     var className = "form-field-control";
     var styles = "width: 100%; min-width: 0; max-width: 100%; margin: 0;";

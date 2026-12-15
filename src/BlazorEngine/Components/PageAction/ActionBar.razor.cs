@@ -1,5 +1,7 @@
 ﻿using BlazorEngine.Actions;
+using BlazorEngine.Components.Pickers;
 using Microsoft.AspNetCore.Components;
+using Microsoft.FluentUI.AspNetCore.Components;
 
 namespace BlazorEngine.Components.PageAction;
 
@@ -8,6 +10,7 @@ public partial class ActionBar
   [Parameter] public IReadOnlyList<PageActionDefinition> PageActions { get; set; } = [];
 
   [Parameter] public required object Context { get; set; }
+  [CascadingParameter] private IDialogInstance? Dialog { get; set; }
 
   public Dictionary<string, int> ActionGroups { get; set; } = [];
 
@@ -17,6 +20,13 @@ public partial class ActionBar
 
   private List<ActionGroup> _overflowGroups = [];
   private readonly HashSet<(string Group, string Caption)> _busyActions = [];
+  private bool _paletteOpen;
+  private bool CanOpenPalette => Dialog is null && PageActions.Count > 0;
+
+  private PickerOption<PageActionDefinition>[] PaletteOptions => PageActions.Select(action =>
+    new PickerOption<PageActionDefinition>(action, action.Caption,
+      action.Group.Equals("default", StringComparison.OrdinalIgnoreCase) ? null : action.Group,
+      action.Icon, IsBusy(action))).ToArray();
 
   protected override void OnParametersSet()
   {
@@ -49,6 +59,19 @@ public partial class ActionBar
   {
     OpenMore = false;
     return InvokeActionAsync(action);
+  }
+
+  private void OpenPalette()
+  {
+    if (!CanOpenPalette) return;
+    OpenMore = false;
+    _paletteOpen = true;
+  }
+
+  private Task ClosePaletteAsync(PickerOption<PageActionDefinition>? choice)
+  {
+    _paletteOpen = false;
+    return choice is not null && PageActions.Contains(choice.Value) ? InvokeActionAsync(choice.Value) : Task.CompletedTask;
   }
 
   private void PopulateDictionary()

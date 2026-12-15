@@ -9,6 +9,7 @@ public class Mock : ICloneable
   [Display(Name = "Id")] public int Id { get; set; }
 
   public string Name { get; set; } = string.Empty;
+  public string? WarehouseCode { get; set; }
   public string Description { get; set; } = string.Empty;
 
   [Display(Name = "Order Date")] public DateTime? OrderDate { get; set; }

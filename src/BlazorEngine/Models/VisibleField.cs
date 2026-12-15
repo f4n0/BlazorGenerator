@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using System.Globalization;
 using BlazorEngine.Enum;
 using BlazorEngine.Utils;
 using Microsoft.AspNetCore.Components;
@@ -54,6 +55,8 @@ public class VisibleField<T>
   public bool EnableSearch { get; set; } = false;
   public Func<T, string>? Href { get; set; }
   public Func<T, Dictionary<object, string>?>? OnLookup { get; set; }
+  public Func<T, string?>? LookupLabel { get; set; }
+  public string? DisplayFormat { get; set; }
   public Action<VisibleFieldDrillDownArgs<T>>? OnDrillDown { get; set; }
 
   public Func<T, VisibleField<T>, RenderFragment>? CustomContent { get; set; }
@@ -121,6 +124,22 @@ public class VisibleField<T>
   }
 
   internal object? GetGridValue(T data) => GridValue is { } get ? get(data) : HasAsyncGetter ? null : InternalGet(data);
+
+  internal bool UsesSearchableLookup => OnLookup is not null && LookupLabel is not null;
+  internal bool IsPassword => FieldType == typeof(string) && TextInputType == TextInputType.Password;
+
+  internal bool IsNumeric => FieldType is { IsEnum: false } type && Type.GetTypeCode(type) is
+    TypeCode.SByte or TypeCode.Byte or TypeCode.Int16 or TypeCode.UInt16 or TypeCode.Int32 or TypeCode.UInt32
+    or TypeCode.Int64 or TypeCode.UInt64 or TypeCode.Single or TypeCode.Double or TypeCode.Decimal;
+
+  internal string GetDisplayText(T data, object? value) => LookupLabel?.Invoke(data) ?? (value switch
+  {
+    null => "—",
+    bool flag => flag ? Captions.Instance.Yes : Captions.Instance.No,
+    System.Enum member when System.Enum.GetName(member.GetType(), member) is { } name => ReflectionUtilites.GetEnumCaption(member.GetType(), name),
+    IFormattable formattable => formattable.ToString(DisplayFormat, CultureInfo.CurrentCulture),
+    _ => value.ToString() ?? string.Empty
+  });
 
   private object? GetValue(T data) => Get?.Invoke(new VisibleFieldGetterArgs<T> { Field = this, Data = data });
 
