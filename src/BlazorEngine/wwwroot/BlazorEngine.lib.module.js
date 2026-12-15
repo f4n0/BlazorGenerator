@@ -99,7 +99,8 @@ function initialize() {
   };
 
   const logViewports = new WeakMap();
-  window.blazorEngineFollowLog = (viewport, jumpButton, jump) => {
+  window.blazorEngineFollowLog = (viewport, jumpTarget, jump) => {
+    const jumpButton = typeof jumpTarget === 'string' ? document.getElementById(jumpTarget) : jumpTarget;
     if (!viewport || !jumpButton) return;
     let state = logViewports.get(viewport);
     if (!state) {
@@ -114,6 +115,11 @@ function initialize() {
     if (jump) {
       state.following = true;
       viewport.focus({ preventScroll: true });
+      viewport.scrollTop = viewport.scrollHeight;
+      jumpButton.hidden = true;
+    }
+    if (viewport.scrollHeight - viewport.clientHeight <= 8) {
+      state.following = true;
       jumpButton.hidden = true;
     }
     if (!state.following || state.scheduled) return;

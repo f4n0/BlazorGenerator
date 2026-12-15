@@ -2,7 +2,8 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
 @implements IMainLayout
 
-<FluentLayout Class="blazorengine-layout" Height="100dvh" OnBreakpointEnter="@(mobile => _isMobile = mobile)">
+<FluentLayout Class="blazorengine-layout" Height="100dvh" NavigationDeferredLoading="true"
+              OnBreakpointEnter="@(mobile => _isMobile = mobile)">
   <FluentLayoutItem Area="LayoutArea.Header" Height="48px" Class="layout-header-area">
     <div class="layout-header">
       <div class="layout-header-start">

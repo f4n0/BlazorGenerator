@@ -11,6 +11,11 @@ internal class BlazorEngineSecurityService(IServiceProvider services, BlazorEngi
   public async Task<PermissionSet> GetPermissionSet(Type? @object = null)
   {
     var sessionId = await Security.GetCurrentSessionIdentifier().ConfigureAwait(true);
+    return await GetPermissionSet(@object, sessionId).ConfigureAwait(true);
+  }
+
+  private async Task<PermissionSet> GetPermissionSet(Type? @object, string? sessionId)
+  {
     if (string.IsNullOrEmpty(sessionId))
       return ApplyRegisteredPermissions(@object, await Security.GetPermissionSet(@object).ConfigureAwait(true));
 
@@ -43,11 +48,14 @@ internal class BlazorEngineSecurityService(IServiceProvider services, BlazorEngi
 
   public async Task<Dictionary<Type, PermissionSet>> GetPermissionSets(IEnumerable<Type> types)
   {
-    var result = new Dictionary<Type, PermissionSet>();
-    foreach (var type in types.Distinct())
+    var pageTypes = types.Distinct().ToArray();
+    var result = new Dictionary<Type, PermissionSet>(pageTypes.Length);
+    if (pageTypes.Length == 0) return result;
+
+    var sessionId = await Security.GetCurrentSessionIdentifier().ConfigureAwait(true);
+    foreach (var type in pageTypes)
     {
-      // Assume GetPermissionSet is your existing method
-      var permission = await GetPermissionSet(type);
+      var permission = await GetPermissionSet(type, sessionId).ConfigureAwait(true);
       result[type] = permission;
     }
 

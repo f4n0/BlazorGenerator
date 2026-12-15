@@ -4,13 +4,18 @@
 @inherits FluentDialogInstance
 @implements IDisposable
 
-<FluentDialogBody Class="blazorengine-dialog-body">
+<FluentDialogBody Class="blazorengine-dialog-body blazorengine-log-body">
   <TitleActionTemplate>
     <FluentButton @ref="_clearButton" AutoFocus="true" Appearance="ButtonAppearance.Subtle" Title="@Captions.Instance.ClearLog"
                   Tooltip="@Captions.Instance.ClearLog" OnClick="ClearLog">@Captions.Instance.ClearLog</FluentButton>
+    <span id="@_jumpButtonId" hidden>
+      <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@(() => _viewport?.JumpToLatestAsync() ?? Task.CompletedTask)">
+        @Captions.Instance.JumpToLatest
+      </FluentButton>
+    </span>
   </TitleActionTemplate>
   <ChildContent>
-    <LiveLogViewport Class="log-scroll" MaxHeight="calc(60dvh - 100px)">
+    <LiveLogViewport @ref="_viewport" Class="log-scroll" JumpButtonId="@_jumpButtonId">
       <Virtualize Items="Logger.Logs.GetLogs()" ItemSize="26">
         <ChildContent>
           <p class="blazorengine-log-entry" data-level="@GetLevel(context.Item2)">@context.Item1</p>
@@ -25,6 +30,8 @@
   [Parameter, EditorRequired] public required BlazorEngineLogger Logger { get; set; }
 
   private FluentButton? _clearButton;
+  private readonly string _jumpButtonId = $"log-jump-{Guid.NewGuid():N}";
+  private LiveLogViewport? _viewport;
 
   protected override void OnInitialized()
   {

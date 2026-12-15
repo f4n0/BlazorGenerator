@@ -64,6 +64,7 @@ public class Products : ListPage<Product>
 
    Page actions use outlined buttons by default. Set `Appearance = ButtonAppearance.Primary` on an action to emphasize it.
    Use **Find action** or **Ctrl+K / ⌘K** to find and run actions on the current page, including overflow and grouped actions.
+   Generated grids also offer permitted **New**, **Edit**, and **Delete** commands. Edit and Delete need exactly one selected row.
 
 3. **Register menu entries in your host**. Blazor's normal Router still handles page routes; a page does not have
    to be in the menu to be routable or used as a modal/edit form.
@@ -109,6 +110,10 @@ in the host page's `<head>`.
 - Open the solution in Visual Studio.
 - Set one of the demo projects (WebAssembly, Server, or MAUI) as the startup project.
 - Run (F5) and explore the generated UI.
+
+For a smaller WebAssembly release, apps that use typed Fluent icons can mark
+`Microsoft.FluentUI.AspNetCore.Components.Icons.Filled` as a `TrimmableAssembly` instead of rooting the full pack,
+as the WASM demo does. Apps that discover icon types by reflection must preserve the types they load.
 
 ### Special Note for .NET MAUI
 

@@ -1,11 +1,12 @@
 ﻿using BlazorEngine.Actions;
+using BlazorEngine.Components.Base;
 using BlazorEngine.Components.Pickers;
 using Microsoft.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
 
 namespace BlazorEngine.Components.PageAction;
 
-public partial class ActionBar
+public partial class ActionBar : IDisposable
 {
   [Parameter] public IReadOnlyList<PageActionDefinition> PageActions { get; set; } = [];
 
@@ -21,15 +22,27 @@ public partial class ActionBar
   private List<ActionGroup> _overflowGroups = [];
   private readonly HashSet<(string Group, string Caption)> _busyActions = [];
   private bool _paletteOpen;
-  private bool CanOpenPalette => Dialog is null && PageActions.Count > 0;
+  private BlazorEngineComponentBase? _palettePage;
+  private bool CanOpenPalette => Dialog is null && PaletteActions.Any();
+  private IEnumerable<PageActionDefinition> PaletteActions => PageActions.Concat(_palettePage?.GetGridPaletteActions() ?? []);
 
-  private PickerOption<PageActionDefinition>[] PaletteOptions => PageActions.Select(action =>
+  private PickerOption<PageActionDefinition>[] PaletteOptions => PaletteActions.Select(action =>
     new PickerOption<PageActionDefinition>(action, action.Caption,
       action.Group.Equals("default", StringComparison.OrdinalIgnoreCase) ? null : action.Group,
       action.Icon, IsBusy(action))).ToArray();
 
   protected override void OnParametersSet()
   {
+    var page = Context as BlazorEngineComponentBase;
+    if (!ReferenceEquals(_palettePage, page))
+    {
+      Dispose();
+      _palettePage = page;
+      if (_palettePage is not null) _palettePage.GridPaletteChanged += OnGridPaletteChanged;
+      _paletteOpen = false;
+    }
+    if (!CanOpenPalette) _paletteOpen = false;
+
     PopulateDictionary();
     _overflowGroups = [];
     foreach (var group in PageActions.GroupBy(action => action.Group))
@@ -71,7 +84,18 @@ public partial class ActionBar
   private Task ClosePaletteAsync(PickerOption<PageActionDefinition>? choice)
   {
     _paletteOpen = false;
-    return choice is not null && PageActions.Contains(choice.Value) ? InvokeActionAsync(choice.Value) : Task.CompletedTask;
+    return choice is not null && PaletteActions.Contains(choice.Value) ? InvokeActionAsync(choice.Value) : Task.CompletedTask;
+  }
+
+  private void OnGridPaletteChanged() => _ = InvokeAsync(() =>
+  {
+    if (!CanOpenPalette) _paletteOpen = false;
+    StateHasChanged();
+  });
+
+  public void Dispose()
+  {
+    if (_palettePage is not null) _palettePage.GridPaletteChanged -= OnGridPaletteChanged;
   }
 
   private void PopulateDictionary()

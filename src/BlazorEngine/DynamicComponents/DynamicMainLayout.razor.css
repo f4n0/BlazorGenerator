@@ -20,12 +20,25 @@
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
+  z-index: 1;
   pointer-events: none;
 }
 
 .layout-header-progress ::deep fluent-progress-bar {
   display: block;
   width: 100%;
+  border-radius: 0;
+  background: var(--colorNeutralBackground4, #e0e0e0);
+}
+
+.layout-header-progress ::deep fluent-progress-bar::part(indicator) {
+  background: var(--colorBrandForeground1, #005a9e);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-header-progress ::deep fluent-progress-bar::part(indicator) {
+    animation: none;
+  }
 }
 
 .layout-application-name {

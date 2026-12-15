@@ -20,7 +20,8 @@
   <ItemGroup>
     <TrimmerRootAssembly Include="Microsoft.FluentUI.AspNetCore.Components" />
     <TrimmerRootAssembly Include="Microsoft.FluentUI.AspNetCore.Components.Icons" />
-    <TrimmerRootAssembly Include="Microsoft.FluentUI.AspNetCore.Components.Icons.Filled" />
+    <!-- The demo references its icons directly; unused filled icons need not ship to the browser. -->
+    <TrimmableAssembly Include="Microsoft.FluentUI.AspNetCore.Components.Icons.Filled" />
   </ItemGroup>
   
 </Project>

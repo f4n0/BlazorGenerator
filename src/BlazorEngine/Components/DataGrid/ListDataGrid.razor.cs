@@ -77,6 +77,7 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
     _lastDataParameter = Data;
     _lastFields = VisibleFields;
     _lastDataRevision = revision;
+    UpdatePaletteRegistration();
     base.OnParametersSet();
   }
 
@@ -186,6 +187,8 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
 
   public void Dispose()
   {
+    _palettePage?.UnregisterGridPalette(this);
+    _palettePage = null;
     _shiftSelection?.Dispose();
     _shiftSelection = null;
     GC.SuppressFinalize(this);

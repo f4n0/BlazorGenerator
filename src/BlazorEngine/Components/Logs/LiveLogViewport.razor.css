@@ -1,3 +1,4 @@
 .blazorengine-log-viewport {
+  min-height: 0;
   overflow: auto;
 }

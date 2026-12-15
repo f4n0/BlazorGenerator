@@ -18,6 +18,7 @@ public partial class ListDataGrid<T>
   [Parameter] public PermissionSet? PermissionSet { get; set; }
 
   [Parameter] public IReadOnlyList<GridActionDefinition<T>> GridActions { get; set; } = [];
+  [Parameter] public string? PaletteGroup { get; set; }
 
   [Parameter] public ObservableCollection<T> Selected { get; set; } = [];
 

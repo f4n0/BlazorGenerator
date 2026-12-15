@@ -34,11 +34,13 @@ public partial class ListDataGrid<T>
 
   private void ClearSelection()
   {
+    var hadSelection = Selected.Count > 0;
     Selected.Clear();
     _anchorItem = null;
     _selectedValues.Clear();
     _selectedSnapshot = [];
     _selectAll = false;
+    if (hadSelection) _palettePage?.NotifyGridPaletteChanged();
   }
 
   private void RefreshSelectionSnapshot()
@@ -132,6 +134,7 @@ public partial class ListDataGrid<T>
   private Task NotifySelectionChangedAsync()
   {
     RefreshSelectionSnapshot();
+    _palettePage?.NotifyGridPaletteChanged();
     return SelectedChanged.InvokeAsync(Selected);
   }
 }

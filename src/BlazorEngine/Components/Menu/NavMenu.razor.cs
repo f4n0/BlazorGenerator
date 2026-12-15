@@ -91,7 +91,6 @@ public partial class NavMenu
     finally
     {
       _loading = false;
-      await InvokeAsync(StateHasChanged);
     }
   }
 

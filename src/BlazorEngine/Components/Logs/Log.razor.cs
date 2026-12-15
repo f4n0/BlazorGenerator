@@ -26,7 +26,7 @@ public partial class Log : BlazorEngineComponentBase
   {
     if (_isOpen) return;
     _isOpen = true;
-    var options = BlazorEngine.Services.UIServices.CreateDialogOptions("60vw", "60vh", Captions.Instance.Log);
+    var options = BlazorEngine.Services.UIServices.CreateDialogOptions(BlazorEngine.Services.UISizeTokens.DialogWidth, "60vh", Captions.Instance.Log);
     options.Parameters[nameof(LogPanel.Logger)] = UIServices.Logger;
     options.Footer.PrimaryAction.Visible = false;
     options.Footer.SecondaryAction.Visible = false;

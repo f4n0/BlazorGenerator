@@ -131,6 +131,18 @@ fluent-dialog[fuib].blazorengine-dialog fluent-dialog-body[fuib].blazorengine-di
   max-height: calc(100dvh - 2rem);
 }
 
+/* Let the log viewport, not the dialog content, own scrolling. */
+.blazorengine-log-body::part(content),
+.blazorengine-log-body > div:not([slot]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.blazorengine-log-body::part(content) {
+  overflow: hidden;
+}
+
 fluent-drawer[fuib].blazorengine-dialog fluent-drawer-body[fuib].blazorengine-dialog-body:not([scrollable])::part(header) {
   padding: 24px;
 }

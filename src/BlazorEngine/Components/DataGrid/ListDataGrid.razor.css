@@ -62,10 +62,9 @@
   box-sizing: border-box;
 }
 
-/* Keep the sticky header consistent with the compact rows. */
 .datagrid-table-wrapper ::deep th[cell-type="columnheader"] {
-  height: 32px !important;
-  min-height: 32px !important;
+  height: 40px !important;
+  min-height: 40px !important;
   padding: 0 4px;
 }
 
@@ -74,13 +73,17 @@
 }
 
 .datagrid-table-wrapper ::deep th [col-sort-button] {
-  height: 24px;
-  min-height: 24px;
+  height: 28px;
+  min-height: 28px;
   font-size: var(--fontSizeBase200);
 }
 
 .datagrid-table-wrapper ::deep td:not([col-select="true"]) {
   padding-inline: 12px;
+}
+
+.datagrid-table-wrapper ::deep td.datagrid-actions-column {
+  padding-inline: 4px;
 }
 
 .datagrid-table-wrapper ::deep tr.datagrid-selected > td {

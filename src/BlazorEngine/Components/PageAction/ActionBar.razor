@@ -2,7 +2,7 @@
 
 <div class="actionbar-wrapper">
   <h1 class="actionbar-title" tabindex="-1">@((Context as BlazorEngineComponentBase)?.Title)</h1>
-  @if (_overflowGroups.Count > 0)
+  @if (_overflowGroups.Count > 0 || CanOpenPalette)
   {
   <div class="actionbar" role="group" aria-label="@Captions.Instance.Actions">
     <FluentOverflow TItem="ActionGroup" Items="@_overflowGroups" Class="actionbar-overflow">

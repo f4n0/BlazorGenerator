@@ -1,29 +1,36 @@
 @implements IDisposable
 
-<FluentDialogBody Class="blazorengine-dialog-body">
-<FluentSwitch @bind-Value="ShowVerbose"
-              @bind-Value:after="Refresh"
-              Style="margin-bottom:5px;"
-              Label="Verbose Logs: ">
-</FluentSwitch>
+<FluentDialogBody Class="blazorengine-dialog-body blazorengine-log-body">
+  <TitleActionTemplate>
+    <span id="@_jumpButtonId" hidden>
+      <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@(() => _viewport?.JumpToLatestAsync() ?? Task.CompletedTask)">
+        @Captions.Instance.JumpToLatest
+      </FluentButton>
+    </span>
+  </TitleActionTemplate>
+  <ChildContent>
+    <FluentSwitch @bind-Value="ShowVerbose" @bind-Value:after="Refresh" Style="margin-bottom:5px;" Label="Verbose Logs: " />
 
-<LiveLogViewport Class="action-log-panel" MaxHeight="calc(70dvh - 140px)">
-    <Virtualize Items="@logEntries" ItemSize="26">
+    <LiveLogViewport @ref="_viewport" Class="action-log-panel" JumpButtonId="@_jumpButtonId">
+      <Virtualize Items="@logEntries" ItemSize="26">
         <ChildContent>
-            <p class="blazorengine-log-entry" data-level="@GetLevel(context.LogLevel)">
-                <span class="action-log-timestamp">@context.Timestamp.ToString("HH:mm:ss.fff")</span>
-                @context.Message
-            </p>
+          <p class="blazorengine-log-entry" data-level="@GetLevel(context.LogLevel)">
+            <span class="action-log-timestamp">@context.Timestamp.ToString("HH:mm:ss.fff")</span>
+            @context.Message
+          </p>
         </ChildContent>
         <EmptyContent><p class="blazorengine-log-entry">No log entries yet.</p></EmptyContent>
-    </Virtualize>
-</LiveLogViewport>
+      </Virtualize>
+    </LiveLogViewport>
+  </ChildContent>
 </FluentDialogBody>
 
 @code {
     [Parameter] public ActionLogger Content { get; set; } = default!;
 
     private List<ActionLogEntry> logEntries = [];
+    private readonly string _jumpButtonId = $"log-jump-{Guid.NewGuid():N}";
+    private LiveLogViewport? _viewport;
     bool ShowVerbose = false;
 
     protected override void OnInitialized()

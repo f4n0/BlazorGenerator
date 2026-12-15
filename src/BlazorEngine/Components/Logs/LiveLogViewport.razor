@@ -1,27 +1,31 @@
 @inject IJSRuntime JSRuntime
 
-<div class="blazorengine-log-viewport @Class" style="max-height: @MaxHeight" tabindex="0" @ref="_viewport">
+<div class="blazorengine-log-viewport @Class" style="@(MaxHeight is null ? null : $"max-height: {MaxHeight}")" tabindex="0" @ref="_viewport">
   @ChildContent
 </div>
-<div hidden @ref="_jumpButton">
-  <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="JumpToLatestAsync">@Captions.Instance.JumpToLatest</FluentButton>
-</div>
+@if (JumpButtonId is null)
+{
+  <div hidden @ref="_jumpButton">
+    <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="JumpToLatestAsync">@Captions.Instance.JumpToLatest</FluentButton>
+  </div>
+}
 
 @code {
   [Parameter] public string? Class { get; set; }
-  [Parameter, EditorRequired] public required string MaxHeight { get; set; }
+  [Parameter] public string? MaxHeight { get; set; }
   [Parameter] public RenderFragment? ChildContent { get; set; }
+  [Parameter] public string? JumpButtonId { get; set; }
 
   private ElementReference _viewport;
   private ElementReference _jumpButton;
 
   protected override Task OnAfterRenderAsync(bool firstRender) => UpdateScrollAsync(false);
 
-  private Task JumpToLatestAsync() => UpdateScrollAsync(true);
+  internal Task JumpToLatestAsync() => UpdateScrollAsync(true);
 
   private async Task UpdateScrollAsync(bool jump)
   {
-    try { await JSRuntime.InvokeVoidAsync("blazorEngineFollowLog", _viewport, _jumpButton, jump); }
+    try { await JSRuntime.InvokeVoidAsync("blazorEngineFollowLog", _viewport, (object?)JumpButtonId ?? _jumpButton, jump); }
     catch (JSDisconnectedException) { }
   }
 }

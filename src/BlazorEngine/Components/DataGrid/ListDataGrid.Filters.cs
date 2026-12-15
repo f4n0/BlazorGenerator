@@ -42,6 +42,7 @@ public partial class ListDataGrid<T>
   {
     InvalidateFilterCache();
     RefreshSelectionSnapshot();
+    if (Selected.Count == 1) _palettePage?.NotifyGridPaletteChanged();
   }
 
   private List<T> FilterData()

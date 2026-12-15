@@ -32,6 +32,9 @@ public class Captions
   public string ResultCount { get; set; } = "{0} results";
   public string SelectedCount { get; set; } = "{0} selected";
   public string Actions { get; set; } = "Actions";
+  public string Records { get; set; } = "Records";
+  public string FirstList { get; set; } = "First list";
+  public string SecondList { get; set; } = "Second list";
   public string New { get; set; } = "New";
   public string Edit { get; set; } = "Edit";
   public string Delete { get; set; } = "Delete";
