@@ -89,6 +89,12 @@ For `GetAsync` fields, supply `.GridValue(row => row.Name)` if the column needs 
 filters, or Excel export. The grid doesn't call async display getters for those operations.
 `ShowButtons` controls the built-in New, Edit, and Delete actions; custom actions and export are configured separately.
 
+Opt in to draft-based grid editing with `GridEditOptions<T>`. On a `ListPage<T>`, override `Editing` and supply
+a factory that returns a detached copy of the row. Worksheet and Two List expose `ListEditing`, `FirstListEditing`,
+and `SecondListEditing`. Save calls the existing `OnSave` hook unless you supply `SaveAsync` (which receives the
+original row and the draft). The save handler persists the draft; Cancel discards it. Existing edit forms without `Editing` keep their legacy
+behavior. Use `RefreshPageAsync()` from a custom Refresh action to opt in to the shared refresh status and retry.
+
 For responsive layouts in browser hosts, include `<meta name="viewport" content="width=device-width, initial-scale=1">`
 in the host page's `<head>`.
 

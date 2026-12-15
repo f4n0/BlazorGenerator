@@ -14,7 +14,7 @@ public class MockEditForm : CardPage<Mock>
   protected override Task ConfigureFields(FieldListBuilder<Mock> fields)
   {
     fields.Add(x => x.Id);
-    fields.Add(x => x.Name).Get(args => args.Data.Name);
+    fields.Add(x => x.Name).Required();
     fields.Add(x => x.Price);
     fields.Add(x => x.Description);
     fields.Add(x => x.OrderDate);

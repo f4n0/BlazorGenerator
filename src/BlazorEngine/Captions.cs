@@ -6,6 +6,16 @@ public class Captions
   public static Captions Instance => _instance ??= new Captions();
 
   public string Save { get; set; } = "Save";
+  public string SaveChanges { get; set; } = "Save changes";
+  public string Saving { get; set; } = "Saving…";
+  public string SaveFailed { get; set; } = "Couldn't save the changes. Try again.";
+  public string RequiredField { get; set; } = "Enter a value for {0}.";
+  public string Refreshing { get; set; } = "Refreshing…";
+  public string RefreshFailed { get; set; } = "Couldn't refresh. Try again.";
+  public string Retry { get; set; } = "Retry";
+  public string Exporting { get; set; } = "Exporting…";
+  public string ExportFailed { get; set; } = "Couldn't export to Excel. Try again.";
+  public string JumpToLatest { get; set; } = "Jump to latest";
   public string Discard { get; set; } = "Discard";
   public string Cancel { get; set; } = "Cancel";
   public string Search { get; set; } = "Search";

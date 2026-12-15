@@ -1,4 +1,5 @@
 using BlazorEngine.Actions;
+using Microsoft.Extensions.Logging;
 using Microsoft.FluentUI.AspNetCore.Components;
 
 namespace BlazorEngine.Components.Base;
@@ -13,6 +14,9 @@ public partial class BlazorEngineComponentBase : IAsyncDisposable, IDisposable
 
   protected virtual bool UsesPageLifecycle => false;
   internal bool IsPageLoading => UsesPageLifecycle && !(_dataLoaded && _fieldsLoaded);
+  internal bool IsRefreshing { get; private set; }
+  internal bool RefreshFailed { get; private set; }
+  internal int DataRevision { get; private set; }
   public virtual string Title => GetType().Name;
 
   protected virtual IReadOnlyList<PageActionDefinition> CreatePageActions() => [];
@@ -71,18 +75,39 @@ public partial class BlazorEngineComponentBase : IAsyncDisposable, IDisposable
     await base.OnInitializedAsync();
   }
 
-  internal async Task<bool> OnRefreshAsync()
+  /// <summary>Reloads the page without replacing it with a loading screen.</summary>
+  protected Task RefreshPageAsync() => InvokeAsync(async () =>
   {
-    await LoadData();
+    if (IsRefreshing || IsPageLoading) return;
+    IsRefreshing = true;
+    RefreshFailed = false;
+    StateHasChanged();
 
-    await InvokeAsync(() => StateHasChanged());
+    var token = ComponentDetached;
+    try
+    {
+      await LoadData();
+      DataRevision++;
+    }
+    catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+    catch (Exception exception)
+    {
+      Logger.LogError(exception, "Unable to refresh {PageTitle}.", Title);
+      RefreshFailed = true;
+    }
+    finally
+    {
+      IsRefreshing = false;
+      if (!token.IsCancellationRequested) StateHasChanged();
+    }
+  });
 
-    return true;
-  }
+  internal Task RetryRefreshAsync() => RefreshPageAsync();
+  internal Task RequestRenderAsync() => InvokeAsync(StateHasChanged);
 
   private async Task OnKeyDownAsync(FluentKeyCodeEventArgs args)
   {
-    if (args.Key == KeyCode.Function5) await OnRefreshAsync();
+    if (args.Key == KeyCode.Function5) await RefreshPageAsync();
   }
 
 

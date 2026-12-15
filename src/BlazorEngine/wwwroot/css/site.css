@@ -64,6 +64,17 @@ body {
   color: var(--colorNeutralForeground2, var(--colorNeutralForeground1));
 }
 
+.blazorengine-inline-feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+}
+
+.blazorengine-inline-error {
+  color: var(--colorStatusDangerForeground1, var(--colorNeutralForeground1));
+}
+
 @media (max-width: 600px) {
   .main {
     flex-direction: column !important;

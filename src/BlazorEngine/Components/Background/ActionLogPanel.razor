@@ -1,5 +1,4 @@
 @implements IDisposable
-@inject IJSRuntime JSRuntime
 
 <FluentDialogBody Class="blazorengine-dialog-body">
 <FluentSwitch @bind-Value="ShowVerbose"
@@ -8,7 +7,7 @@
               Label="Verbose Logs: ">
 </FluentSwitch>
 
-<div class="action-log-panel" @ref="DivRef">
+<LiveLogViewport Class="action-log-panel" MaxHeight="calc(70dvh - 140px)">
     <Virtualize Items="@logEntries" ItemSize="26">
         <ChildContent>
             <p class="blazorengine-log-entry" data-level="@GetLevel(context.LogLevel)">
@@ -18,26 +17,19 @@
         </ChildContent>
         <EmptyContent><p class="blazorengine-log-entry">No log entries yet.</p></EmptyContent>
     </Virtualize>
-</div>
+</LiveLogViewport>
 </FluentDialogBody>
 
 @code {
     [Parameter] public ActionLogger Content { get; set; } = default!;
 
     private List<ActionLogEntry> logEntries = [];
-    private ElementReference DivRef;
     bool ShowVerbose = false;
 
     protected override void OnInitialized()
     {
         Content.OnChange += Refresh;
         RefreshEntries();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        await JSRuntime.InvokeVoidAsync("scrollToEnd", DivRef);
-        await base.OnAfterRenderAsync(firstRender);
     }
 
     private void Refresh()

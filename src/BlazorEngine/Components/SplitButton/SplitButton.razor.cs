@@ -18,6 +18,7 @@ public partial class SplitButton
 
 
   [Parameter] public ButtonAppearance Appearance { get; set; }
+  [Parameter] public bool Loading { get; set; }
 
   [Parameter] public Icon? Icon { get; set; }
 }

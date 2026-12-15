@@ -2,6 +2,7 @@
 using BlazorEngine.Actions;
 using BlazorEngine.Fields;
 using BlazorEngine.Layouts;
+using BlazorEngine.Models;
 using Microsoft.AspNetCore.Components;
 using TestShared.Data;
 using static Microsoft.FluentUI.AspNetCore.Components.Icons.Filled.Size16;
@@ -15,6 +16,11 @@ public class ListView : ListPage<Mock>
   public override string Title => "List View";
   public override Type? EditFormType => typeof(MockEditForm);
   public override bool UseVirtualization => true;
+  private GridEditOptions<Mock>? _editing;
+  protected override GridEditOptions<Mock> Editing => _editing ??= new(item => item.CopyForEdit())
+  {
+    SaveAsync = SaveDraftAsync
+  };
 
   protected override Task ConfigureFields(FieldListBuilder<Mock> fields)
   {
@@ -43,21 +49,20 @@ public class ListView : ListPage<Mock>
     return Task.CompletedTask;
   }
 
-  public override void OnSave(Mock? entity)
+  private Task SaveDraftAsync(Mock? original, Mock draft, CancellationToken cancellationToken)
   {
-    if (entity == null)
-      return;
-    var tmp = Content!.ToList();
-    tmp[Content!.ToList().FindIndex(o => o.Id == entity.Id)] = entity;
-    Content = tmp;
-    StateHasChanged();
-  }
+    cancellationToken.ThrowIfCancellationRequested();
+    var rows = Content?.ToList() ?? [];
+    if (original is null) rows.Add(draft);
+    else
+    {
+      var index = rows.IndexOf(original);
+      if (index < 0) throw new InvalidOperationException("The original record is no longer available.");
+      rows[index] = draft;
+    }
 
-  public void Save(Mock Rec, Mock xRec)
-  {
-    var tmp = Content!.ToList();
-    tmp[Content!.ToList().FindIndex(o => o.Id == xRec.Id)] = Rec;
-    Content = tmp;
+    Content = rows;
+    return Task.CompletedTask;
   }
 
   protected override IReadOnlyList<PageActionDefinition> CreatePageActions() =>
@@ -79,11 +84,7 @@ public class ListView : ListPage<Mock>
     new("ShowProgress", _ => ShowProgress())
   ];
 
-  public async Task Refresh()
-  {
-    await LoadData();
-    StateHasChanged();
-  }
+  public Task Refresh() => RefreshPageAsync();
 
   public async Task PageAction()
   {

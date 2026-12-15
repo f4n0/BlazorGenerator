@@ -33,6 +33,7 @@ public partial class Worksheet<TData, TList> : BlazorEngineComponentBase where T
   public IEnumerable<TList>? ListContent { get; set; }
   public List<VisibleField<TList>> ListVisibleFields { get; set; } = [];
   public virtual Type? ListEditFormType { get; set; }
+  protected virtual GridEditOptions<TList>? ListEditing => null;
   public virtual bool ShowExportToExcel { get; set; } = true;
   public ObservableCollection<TList> ListSelected { get; set; } = [];
   private CardFields<TData>? Card { get; set; }

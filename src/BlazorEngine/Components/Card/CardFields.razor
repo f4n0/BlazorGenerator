@@ -24,7 +24,7 @@
         }
 
         <FluentGridItem Xs="12" Md="GridSize" AdditionalAttributes="attrs">
-          <FormField Data="Data" Field="context" T="T"/>
+          <FormField Data="Data" Field="context" T="T" ErrorMessage="@(context.Name == InvalidField ? FieldError : null)" />
         </FluentGridItem>
       }
     </FluentGrid>
@@ -35,7 +35,7 @@
     <FluentAccordion Class="card-fields-groups">
       @foreach (var group in _groups)
       {
-        <FluentAccordionItem Expanded="true">
+        <FluentAccordionItem @key="(group, InvalidField is not null && _groupedFields[group].Any(field => field.Name == InvalidField))" Expanded="true">
           <HeaderTemplate>
             <FluentText Weight="TextWeight.Semibold">@group</FluentText>
           </HeaderTemplate>
@@ -45,7 +45,7 @@
                 @foreach (var context in _groupedFields[group])
                 {
                   <FluentGridItem Xs="12" Md="GridSize">
-                    <FormField Data="Data" Field="context" T="T"/>
+                    <FormField Data="Data" Field="context" T="T" ErrorMessage="@(context.Name == InvalidField ? FieldError : null)" />
                   </FluentGridItem>
                 }
               </FluentGrid>

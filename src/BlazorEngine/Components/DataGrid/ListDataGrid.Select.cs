@@ -1,17 +1,36 @@
 using Microsoft.FluentUI.AspNetCore.Components;
+using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace BlazorEngine.Components.DataGrid;
 
 public partial class ListDataGrid<T>
 {
   private bool _ctrlPressed;
-  private bool _shiftPressed;
+  private ElementReference _gridContainer;
+  private DotNetObjectReference<ListDataGrid<T>>? _shiftSelection;
   private bool? _selectAll = false;
   private T? _anchorItem;
+  private List<T>? _rangeOrder;
   private HashSet<T> _selectedValues = [];
   private List<T> _selectedSnapshot = [];
 
-  private string? GetRowClass(T item) => _selectedValues.Contains(item) ? "datagrid-selected" : null;
+  private string GetRowClass(T item) => _selectedValues.Contains(item)
+    ? $"datagrid-item-{GetRowId(item)} datagrid-selected"
+    : $"datagrid-item-{GetRowId(item)}";
+
+  private void ResetRange()
+  {
+    _anchorItem = null;
+    _rangeOrder = null;
+  }
+
+  private List<T> GetRangeOrder()
+  {
+    if (_grid is not { SortColumns.Count: > 0 } grid) return FilteredItems;
+    return _rangeOrder ??= new GridItemsProviderRequest<T> { SortColumns = grid.SortColumns }
+      .ApplySorting(FilteredData).ToList();
+  }
 
   private void ClearSelection()
   {
@@ -73,17 +92,6 @@ public partial class ListDataGrid<T>
       else Selected.Remove(item);
       _anchorItem = item;
     }
-    else if (_shiftPressed && _anchorItem is { } anchor)
-    {
-      var visible = FilteredItems;
-      var start = visible.IndexOf(anchor);
-      var end = visible.IndexOf(item);
-      if (start >= 0 && end >= 0)
-      {
-        Selected.Clear();
-        for (var i = Math.Min(start, end); i <= Math.Max(start, end); i++) Selected.Add(visible[i]);
-      }
-    }
     else
     {
       Selected.Clear();
@@ -93,6 +101,33 @@ public partial class ListDataGrid<T>
 
     await NotifySelectionChangedAsync();
   }
+
+  private async Task RegisterShiftSelectionAsync()
+  {
+    _shiftSelection = DotNetObjectReference.Create(this);
+    try { await JSRuntime!.InvokeVoidAsync("blazorEngineRegisterGridShift", _gridContainer, _shiftSelection); }
+    catch (JSDisconnectedException) { }
+  }
+
+  [JSInvokable]
+  public Task SelectGridRangeAsync(string rowId) => InvokeAsync(async () =>
+  {
+    var visible = GetRangeOrder();
+    var end = visible.FindIndex(row => _rowIds.TryGetValue(row, out var id) && id == rowId);
+    if (end < 0) return;
+
+    var start = _anchorItem is { } anchor ? visible.IndexOf(anchor) : -1;
+    if (start < 0)
+    {
+      start = end;
+      _anchorItem = visible[end];
+    }
+
+    Selected.Clear();
+    for (var i = Math.Min(start, end); i <= Math.Max(start, end); i++) Selected.Add(visible[i]);
+    await NotifySelectionChangedAsync();
+    StateHasChanged();
+  });
 
   private Task NotifySelectionChangedAsync()
   {

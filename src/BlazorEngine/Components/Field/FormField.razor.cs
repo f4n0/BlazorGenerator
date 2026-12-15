@@ -31,6 +31,7 @@ public partial class FormField<T>
   [Parameter] public bool ShowLabel { get; set; } = true;
 
   [Parameter] public bool IsTableCell { get; set; }
+  [Parameter] public string? ErrorMessage { get; set; }
 
   private bool EffectiveShowLabel => ShowLabel && Field.FieldType != typeof(Action);
 
@@ -122,6 +123,11 @@ public partial class FormField<T>
     _commonAttributes["Required"] = Field.Required;
     _commonAttributes["AriaLabel"] = Field.Caption;
     _commonAttributes["ReadOnly"] = Field.ReadOnly || Field.OnLookup != null;
+    if (ErrorMessage is not null)
+    {
+      _commonAttributes["aria-invalid"] = "true";
+      _commonAttributes["aria-describedby"] = $"{_id}-error";
+    }
     _commonAttributes["style"] = styles;
     _commonAttributes["class"] = className;
 

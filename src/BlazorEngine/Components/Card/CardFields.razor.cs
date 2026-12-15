@@ -13,6 +13,8 @@ public partial class CardFields<T>
   {
     _groupedFields = VisibleFields.ToLookup(f => f.Group ?? string.Empty);
     _groups = _groupedFields.Where(g => g.Key != string.Empty).Select(g => g.Key).ToArray();
+    if (InvalidField is not null && VisibleFields.Any(field => field.Name == InvalidField && field.Additional))
+      ShowAdditional = true;
     base.OnParametersSet();
   }
 

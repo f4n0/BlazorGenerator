@@ -16,8 +16,10 @@
                 Data="Content"
                 PermissionSet="permissionSet"
                 GridSize="GridSize"
-                ShowButtons="ShowButtons"
+                ShowButtons="@(ShowButtons && !IsDraftEditor)"
                 VisibleFields="VisibleFields"
+                InvalidField="@_invalidField"
+                FieldError="@_fieldError"
                 OnDiscard="data => OnDelete(data)"
                 OnSave="data => OnSave(data)"/>
 

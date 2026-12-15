@@ -3,7 +3,6 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
 @inherits FluentDialogInstance
 @implements IDisposable
-@inject IJSRuntime JSRuntime
 
 <FluentDialogBody Class="blazorengine-dialog-body">
   <TitleActionTemplate>
@@ -11,14 +10,14 @@
                   Tooltip="@Captions.Instance.ClearLog" OnClick="ClearLog">@Captions.Instance.ClearLog</FluentButton>
   </TitleActionTemplate>
   <ChildContent>
-    <div class="log-scroll" @ref="_scrollElement">
+    <LiveLogViewport Class="log-scroll" MaxHeight="calc(60dvh - 100px)">
       <Virtualize Items="Logger.Logs.GetLogs()" ItemSize="26">
         <ChildContent>
           <p class="blazorengine-log-entry" data-level="@GetLevel(context.Item2)">@context.Item1</p>
         </ChildContent>
         <EmptyContent><FluentText>@Captions.Instance.NoLog</FluentText></EmptyContent>
       </Virtualize>
-    </div>
+    </LiveLogViewport>
   </ChildContent>
 </FluentDialogBody>
 
@@ -26,7 +25,6 @@
   [Parameter, EditorRequired] public required BlazorEngineLogger Logger { get; set; }
 
   private FluentButton? _clearButton;
-  private ElementReference _scrollElement;
 
   protected override void OnInitialized()
   {
@@ -37,7 +35,6 @@
   protected override async Task OnAfterRenderAsync(bool firstRender)
   {
     if (firstRender && _clearButton != null) await _clearButton.Element.FocusAsync();
-    await JSRuntime.InvokeVoidAsync("scrollToEnd", _scrollElement);
     await base.OnAfterRenderAsync(firstRender);
   }
 

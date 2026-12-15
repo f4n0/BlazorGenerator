@@ -26,6 +26,7 @@ public partial class ListDataGrid<T>
   [Parameter] public Func<Task>? RefreshData { get; set; }
 
   [Parameter] public virtual Type? EditFormType { get; set; }
+  [Parameter] public GridEditOptions<T>? Editing { get; set; }
 
   [Parameter] public Action<T?>? OnSave { get; set; }
 

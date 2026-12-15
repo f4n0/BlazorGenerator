@@ -6,6 +6,8 @@ namespace BlazorEngine.Components.Card;
 public partial class CardFields<T>
 {
   [Parameter] public List<VisibleField<T>> VisibleFields { get; set; } = [];
+  [Parameter] public string? InvalidField { get; set; }
+  [Parameter] public string? FieldError { get; set; }
 
   [Parameter] public int GridSize { get; set; }
 

@@ -33,12 +33,14 @@ public partial class TwoList<TFirstList, TSecondList> : BlazorEngineComponentBas
   public IEnumerable<TFirstList>? FirstListContent { get; set; }
   public required List<VisibleField<TFirstList>> FirstListVisibleFields { get; set; }
   public virtual Type? FirstListEditFormType { get; set; }
+  protected virtual GridEditOptions<TFirstList>? FirstListEditing => null;
   public ObservableCollection<TFirstList> FirstListSelected { get; set; } = [];
   public virtual bool ShowExportToExcelFirstList { get; set; } = true;
 
   public IEnumerable<TSecondList>? SecondListContent { get; set; }
   public required List<VisibleField<TSecondList>> SecondListVisibleFields { get; set; }
   public virtual Type? SecondListEditFormType { get; set; }
+  protected virtual GridEditOptions<TSecondList>? SecondListEditing => null;
   public ObservableCollection<TSecondList> SecondListSelected { get; set; } = [];
   public virtual bool ShowExportToExcelSecondList { get; set; } = true;
 

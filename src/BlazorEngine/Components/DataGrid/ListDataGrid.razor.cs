@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components.Icons.Regular;
 using Microsoft.FluentUI.AspNetCore.Components.Utilities;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
 namespace BlazorEngine.Components.DataGrid;
@@ -17,15 +18,13 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
   {
     KeyCode.Function3,
     KeyCode.KeyF,
-    KeyCode.Ctrl,
-    KeyCode.Shift
+    KeyCode.Ctrl
   };
 
   private static readonly KeyCode[] PreventDefaultKeyCodes =
   {
     KeyCode.Function3,
-    KeyCode.Ctrl,
-    KeyCode.Shift
+    KeyCode.Ctrl
   };
 
   private static readonly Icon MoreVerticalIcon = new Size16.MoreVertical();
@@ -37,11 +36,15 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
 
   private readonly string _gridId = Identifier.NewId();
   private readonly ConditionalWeakTable<T, string> _rowIds = new();
+  private readonly HashSet<T> _busyRows = new(ReferenceEqualityComparer.Instance);
+  private FluentDataGrid<T>? _grid;
   private T? _activeRow;
   private string? _rowMenuTrigger;
   private bool _exporting;
+  private bool _exportFailed;
   private IEnumerable<T>? _lastDataParameter;
   private List<VisibleField<T>>? _lastFields;
+  private int _lastDataRevision;
 
   private bool CanEdit => ShowButtons && PermissionSet?.Modify == true && EditFormType is not null;
   private bool CanInsert => ShowButtons && PermissionSet?.Insert == true && EditFormType is not null;
@@ -56,6 +59,8 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
   {
     var fieldsChanged = !ReferenceEquals(_lastFields, VisibleFields);
     var dataChanged = !ReferenceEquals(_lastDataParameter, Data);
+    var revision = (Context as BlazorEngineComponentBase)?.DataRevision ?? 0;
+    var reload = revision != _lastDataRevision;
     if (_lastFields is not null && dataChanged)
     {
       ClearSelection();
@@ -67,21 +72,12 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
       foreach (var name in FieldFilters.Keys.Where(name => !VisibleFields.Any(field => field.Name == name && CanFilter(field))).ToArray())
         FieldFilters.Remove(name);
 
-    if (dataChanged || fieldsChanged) InvalidateFilterCache();
-    if (dataChanged || fieldsChanged || !_selectedValues.SetEquals(Selected)) RefreshSelectionSnapshot();
+    if (dataChanged || fieldsChanged || reload) FiltersChanged();
+    else if (!_selectedValues.SetEquals(Selected)) RefreshSelectionSnapshot();
     _lastDataParameter = Data;
     _lastFields = VisibleFields;
+    _lastDataRevision = revision;
     base.OnParametersSet();
-  }
-
-  private async Task EditAsync(T context)
-  {
-    T? res;
-    if (EditFormType != null)
-    {
-      res = await UIServices!.OpenPanel(EditFormType, context);
-      HandleSave(res);
-    }
   }
 
   protected void HandleSave(T? data)
@@ -96,28 +92,25 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
     FiltersChanged();
   }
 
-  protected async Task NewItem()
-  {
-    var item = OnNewItem?.Invoke();
-    item ??= Activator.CreateInstance<T>();
-    await EditAsync(item);
-  }
-
   private async Task ExportToExcel()
   {
     if (_exporting || Data is null) return;
     _exporting = true;
+    _exportFailed = false;
     try
     {
       var dataToExport = Selected.Count > 0 ? Selected : Data;
+      await Task.Yield();
       using var streamRef = new DotNetStreamReference(ExcelUtilities.ExportToExcel(dataToExport, VisibleFields));
       await JSRuntime!.InvokeVoidAsync("downloadFileFromStream",
         (Context as BlazorEngineComponentBase)?.ComponentDetached ?? CancellationToken.None,
         $"{(Context as BlazorEngineComponentBase)?.Title ?? "Export"}.xlsx", streamRef);
     }
-    catch (Exception)
+    catch (OperationCanceledException) { }
+    catch (Exception exception)
     {
-      await UIServices!.ShowErrorAsync("Something went wrong while exporting to Excel. Please try again.");
+      Logger.LogError(exception, "Unable to export the grid to Excel.");
+      _exportFailed = true;
     }
     finally { _exporting = false; }
   }
@@ -130,12 +123,6 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
       return;
     }
 
-    if (args.Key == KeyCode.Shift)
-    {
-      _shiftPressed = true;
-      return;
-    }
-
     if (args.Key == KeyCode.Function3 || (args.Key == KeyCode.KeyF && (args.CtrlKey || _ctrlPressed)))
       await FocusSearchAsync();
   }
@@ -143,7 +130,6 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
   private void OnKeyUpAsync(FluentKeyCodeEventArgs args)
   {
     if (args.Key == KeyCode.Ctrl) _ctrlPressed = false;
-    if (args.Key == KeyCode.Shift) _shiftPressed = false;
   }
 
 
@@ -180,8 +166,12 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
     if (!opened && _rowMenuTrigger == trigger) _rowMenuTrigger = null;
   }
 
-  private Task InvokeGridAction(GridActionDefinition<T> action) =>
-    _activeRow is { } row ? action.ExecuteAsync(row) : Task.CompletedTask;
+  private async Task InvokeGridAction(GridActionDefinition<T> action)
+  {
+    if (_activeRow is not { } row || !_busyRows.Add(row)) return;
+    try { await action.ExecuteAsync(row); }
+    finally { _busyRows.Remove(row); }
+  }
 
   internal void Refresh()
   {
@@ -196,13 +186,20 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
 
   public void Dispose()
   {
+    _shiftSelection?.Dispose();
+    _shiftSelection = null;
     GC.SuppressFinalize(this);
   }
 
-  public ValueTask DisposeAsync()
+  public async ValueTask DisposeAsync()
   {
-    GC.SuppressFinalize(this);
-    return ValueTask.CompletedTask;
+    try
+    {
+      if (_shiftSelection is not null)
+        await JSRuntime!.InvokeVoidAsync("blazorEngineUnregisterGridShift", _gridContainer);
+    }
+    catch (JSDisconnectedException) { }
+    finally { Dispose(); }
   }
 
 }

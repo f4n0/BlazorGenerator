@@ -19,6 +19,9 @@ public class Mock : ICloneable
   public MockEnum Type { get; set; }
   public bool Enabled { get; set; }
 
+  // The editable fields in this sample are scalar values; the icon is shared display metadata.
+  public Mock CopyForEdit() => (Mock)MemberwiseClone();
+
   public object Clone()
   {
     return new Mock { Id = Id, Name = Name, OrderDate = OrderDate, Price = Price };

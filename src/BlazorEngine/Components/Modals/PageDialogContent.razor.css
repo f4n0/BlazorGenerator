@@ -7,3 +7,9 @@
   flex: 0 0 auto;
   overflow: visible;
 }
+
+.page-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -1,18 +1,74 @@
-<FluentDialogBody Class="blazorengine-dialog-body">
-  <div class="page-dialog-content">
-    <DynamicComponent Type="@PageType" Parameters="@_parameters" />
+@inject ILogger<PageDialogContent> Logger
+
+<FluentDialogBody Class="blazorengine-dialog-body" ActionTemplate="@(SaveAsync is null ? null : EditActions)">
+  <div class="page-dialog-content" aria-busy="@(_saving ? "true" : null)">
+    @if (_error is not null)
+    {
+      <p class="blazorengine-inline-error" role="alert">@_error</p>
+    }
+    <div inert="@_saving">
+      <CascadingValue Name="BlazorEngineDraftEdit" Value="@(SaveAsync is not null)" IsFixed="true">
+        <DynamicComponent @ref="_page" Type="@PageType" Parameters="@_parameters" />
+      </CascadingValue>
+    </div>
   </div>
 </FluentDialogBody>
 
 @code {
   [Parameter, EditorRequired] public required Type PageType { get; set; }
   [Parameter] public object? Content { get; set; }
+  [Parameter] public Func<Task>? SaveAsync { get; set; }
+  [CascadingParameter] private IDialogInstance Dialog { get; set; } = default!;
 
   private IDictionary<string, object> _parameters = new Dictionary<string, object>();
+  private DynamicComponent? _page;
+  private bool _saving;
+  private string? _error;
+
+  private RenderFragment EditActions => @<div class="page-dialog-actions">
+    <FluentButton Appearance="ButtonAppearance.Outline" Disabled="_saving" OnClick="CancelAsync">
+      @Captions.Instance.Cancel
+    </FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" Loading="_saving" OnClick="SaveChangesAsync">
+      @(_saving ? Captions.Instance.Saving : Captions.Instance.SaveChanges)
+    </FluentButton>
+  </div>;
 
   protected override void OnParametersSet()
   {
     _parameters = new Dictionary<string, object> { ["Content"] = Content! };
     base.OnParametersSet();
+  }
+
+  private Task CancelAsync() => _saving ? Task.CompletedTask : Dialog.CancelAsync();
+
+  private async Task SaveChangesAsync()
+  {
+    if (_saving || SaveAsync is null) return;
+    _saving = true;
+    _error = null;
+
+    try
+    {
+      if (_page?.Instance is IPageEditValidator validator)
+      {
+        var (valid, message) = await validator.ValidateAsync();
+        if (!valid)
+        {
+          _error = message;
+          return;
+        }
+      }
+
+      await SaveAsync();
+      await Dialog.CloseAsync(Content);
+    }
+    catch (Exception exception)
+    {
+      Logger.LogError(exception, "Unable to save the grid record.");
+      _error = Captions.Instance.SaveFailed;
+      return;
+    }
+    finally { _saving = false; }
   }
 }

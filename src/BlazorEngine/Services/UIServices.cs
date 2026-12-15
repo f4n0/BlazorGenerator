@@ -79,6 +79,19 @@ public partial class UIServices(
     return result.Cancelled ? null : result.GetValue<ModalData<T>>()?.Data;
   }
 
+  internal async Task<bool> OpenEditPanelAsync<T>(Type pageType, T draft, Func<Task> saveAsync) where T : class
+  {
+    ValidateCardPage<T>(pageType);
+    var options = CreateDialogOptions(UISizeTokens.PanelWidth);
+    options.PreventDismissOnEscape = true;
+    options.Header.CloseAction.Visible = false;
+    options.Parameters[nameof(PageDialogContent.PageType)] = pageType;
+    options.Parameters[nameof(PageDialogContent.Content)] = draft;
+    options.Parameters[nameof(PageDialogContent.SaveAsync)] = saveAsync;
+    var result = await DialogService.ShowDrawerAsync<PageDialogContent>(options);
+    return !result.Cancelled;
+  }
+
   private static DialogOptions CreateContentOptions<T>(T content, string width)
   {
     var options = CreateDialogOptions(width);

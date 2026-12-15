@@ -2,12 +2,13 @@
 <div>
   <CascadingValue Value="this" IsFixed="true">
     <FluentStack HorizontalGap="0px" Style="min-width: 100px; max-width:300px;">
-      <FluentButton Appearance="@Appearance" OnClick="@OnClick"
+      <FluentButton Appearance="@Appearance" OnClick="@OnClick" Loading="Loading"
                     Style="border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important;"
                     IconStart="Icon">
         @Title
       </FluentButton>
       <FluentButton Id="@_id"
+                    Disabled="Loading"
                     Style="border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important;"
                     IconEnd="@(new Size16.ChevronDown())"
                     Appearance="@Appearance"

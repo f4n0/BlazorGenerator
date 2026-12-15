@@ -4,7 +4,7 @@
   var captions = Captions.Instance;
 }
 
-<div class="datagrid-container">
+<div class="datagrid-container" @ref="_gridContainer">
   <FluentKeyCode OnKeyDown="OnKeyDownAsync" OnKeyUp="OnKeyUpAsync" IgnoreModifier="false" tabindex="0"
                  TagName="FluentKeyCodeTag.Div" Class="datagrid-keyboard-scope"
                  Only="SearchKeyCodes" StopPropagation="true" StopRepeat="true" PreventDefaultOnly="PreventDefaultKeyCodes">
@@ -30,14 +30,27 @@
       </span>
       @if (CanInsert)
       {
-        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@AddIcon" OnClick="NewItem">@captions.New</FluentButton>
+        <FluentButton Id="@NewButtonId" Appearance="ButtonAppearance.Primary" IconStart="@AddIcon" OnClick="NewItem"
+                      Disabled="_editing">@captions.New</FluentButton>
       }
       @if (ShowExportToExcel)
       {
-        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="ExportToExcel" Disabled="@(isLoading || _exporting || Data is null)"
-                      IconOnly="true" aria-label="@captions.ExportExcel" Title="@captions.ExportExcel" IconStart="@ExportIcon" />
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="ExportToExcel" Disabled="@(isLoading || Data is null)"
+                      Loading="_exporting" IconOnly="@(!_exporting)" Label="@(_exporting ? captions.Exporting : null)"
+                      aria-label="@(_exporting ? captions.Exporting : captions.ExportExcel)"
+                      Title="@captions.ExportExcel" IconStart="@ExportIcon" />
       }
     </div>
+
+    @if (_exportFailed)
+    {
+      <div class="blazorengine-inline-feedback">
+        <span class="blazorengine-inline-error" role="alert">@captions.ExportFailed</span>
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="ExportToExcel" Disabled="@(_exporting || Data is null)">
+          @captions.Retry
+        </FluentButton>
+      </div>
+    }
 
     @if (isLoading || VisibleFields.Count == 0)
     {
@@ -48,8 +61,8 @@
     }
     else
     {
-      <div class="datagrid-table-wrapper" tabindex="0" role="region" aria-label="@((Context as BlazorEngineComponentBase)?.Title)">
-        <FluentDataGrid Items="FilteredData" TGridItem="T" Id="@_gridId"
+      <div class="datagrid-table-wrapper" tabindex="0" role="region" aria-label="@((Context as BlazorEngineComponentBase)?.Title)" @ref="_tableViewport">
+        <FluentDataGrid @ref="_grid" Items="FilteredData" TGridItem="T" Id="@_gridId" OnSortChanged="ResetRange"
                         ResizableColumns="true" Virtualize="UseVirtualization" GenerateHeader="DataGridGeneratedHeaderType.Sticky"
                         DisplayMode="DataGridDisplayMode.Table" ShowHover="true" HeaderCellAsButtonWithMenu="true"
                         OnCellClick="HandleCellClick" OnRowDoubleClick="HandleRowDoubleClick" RowClass="GetRowClass"
@@ -80,17 +93,20 @@
                 <div class="datagrid-row-actions" @onclick:stopPropagation @ondblclick:stopPropagation>
                   @if (CanEdit)
                   {
-                    <FluentButton IconStart="@EditIcon" Appearance="ButtonAppearance.Subtle" IconOnly="true" Size="ButtonSize.Small"
+                    <FluentButton Id="@EditButtonId(context)" IconStart="@EditIcon" Appearance="ButtonAppearance.Subtle"
+                                  IconOnly="true" Size="ButtonSize.Small" Disabled="@(_editing || _busyRows.Contains(context))"
                                   OnClick="@(() => EditAsync(context))" Title="@captions.Edit" aria-label="@captions.Edit" />
                   }
                   @if (CanDelete)
                   {
                     <FluentButton IconStart="@DeleteIcon" Appearance="ButtonAppearance.Subtle" IconOnly="true" Size="ButtonSize.Small"
+                                  Disabled="@_busyRows.Contains(context)"
                                   OnClick="@(() => HandleDelete(context))" Title="@captions.Delete" aria-label="@captions.Delete" />
                   }
                   @if (GridActions.Count > 0)
                   {
                     <FluentButton Id="@GetRowId(context)" Appearance="ButtonAppearance.Subtle" IconOnly="true" Size="ButtonSize.Small"
+                                  Loading="@_busyRows.Contains(context)"
                                   IconStart="@MoreVerticalIcon" Title="@captions.MoreActions" aria-label="@captions.MoreActions"
                                   aria-haspopup="menu" OnClick="@(() => OpenRowMenu(context))" />
                   }

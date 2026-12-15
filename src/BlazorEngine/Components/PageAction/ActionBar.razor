@@ -12,6 +12,7 @@
           {
             var action = group.Actions[0];
             <FluentButton Appearance="@action.Appearance"
+                          Loading="@IsBusy(action)"
                           OnClick="@(() => InvokeActionAsync(action))"
                           IconStart="@action.Icon">
               @action.Caption
@@ -21,6 +22,7 @@
           {
             var first = group.Actions[0];
             <SplitButton Title="@first.Caption" Icon="@first.Icon"
+                         Loading="@group.Actions.Any(IsBusy)"
                          Appearance="@first.Appearance" OnClick="@(() => InvokeActionAsync(first))">
               @foreach (var action in group.Actions)
               {
@@ -48,6 +50,7 @@
               @foreach (var action in group.Actions)
               {
                 <FluentButton Class="actionbar-overflow-action" Appearance="ButtonAppearance.Subtle"
+                              Loading="@IsBusy(action)"
                               Style="width: 100%; justify-content: flex-start;"
                               OnClick="@(() => InvokeOverflowActionAsync(action))"
                               IconStart="@action.Icon">
@@ -62,3 +65,18 @@
   </div>
   }
 </div>
+
+@if (Context is BlazorEngineComponentBase page)
+{
+  @if (page.IsRefreshing)
+  {
+    <div class="blazorengine-inline-feedback" role="status">@Captions.Instance.Refreshing</div>
+  }
+  else if (page.RefreshFailed)
+  {
+    <div class="blazorengine-inline-feedback">
+      <span class="blazorengine-inline-error" role="alert">@Captions.Instance.RefreshFailed</span>
+      <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="page.RetryRefreshAsync">@Captions.Instance.Retry</FluentButton>
+    </div>
+  }
+}

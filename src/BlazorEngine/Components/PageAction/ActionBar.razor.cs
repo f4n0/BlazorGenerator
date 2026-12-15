@@ -16,6 +16,7 @@ public partial class ActionBar
   public bool OpenMore { get; set; }
 
   private List<ActionGroup> _overflowGroups = [];
+  private readonly HashSet<(string Group, string Caption)> _busyActions = [];
 
   protected override void OnParametersSet()
   {
@@ -34,9 +35,14 @@ public partial class ActionBar
 
   private sealed record ActionGroup(string Name, List<PageActionDefinition> Actions);
 
-  private static Task InvokeActionAsync(PageActionDefinition action)
+  private bool IsBusy(PageActionDefinition action) => _busyActions.Contains((action.Group, action.Caption));
+
+  private async Task InvokeActionAsync(PageActionDefinition action)
   {
-    return action.ExecuteAsync();
+    var key = (action.Group, action.Caption);
+    if (!_busyActions.Add(key)) return;
+    try { await action.ExecuteAsync(); }
+    finally { _busyActions.Remove(key); }
   }
 
   private Task InvokeOverflowActionAsync(PageActionDefinition action)

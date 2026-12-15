@@ -17,6 +17,7 @@ public partial class ListDataGrid<T>
 
   private void InvalidateFilterCache()
   {
+    ResetRange();
     _filteredItems = null;
     _filteredData = null;
   }

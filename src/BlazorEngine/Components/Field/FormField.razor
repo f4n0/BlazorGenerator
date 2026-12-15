@@ -40,6 +40,11 @@ else
     }
 }
 
+@if (!IsTableCell && ErrorMessage is not null)
+{
+    <div id="@($"{_id}-error")" class="blazorengine-inline-error" role="alert">@ErrorMessage</div>
+}
+
 @code {
     RenderFragment? LabelContent => !EffectiveShowLabel ? null : __builder =>
     {
