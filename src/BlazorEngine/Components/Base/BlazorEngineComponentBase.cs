@@ -8,8 +8,11 @@ public partial class BlazorEngineComponentBase : IAsyncDisposable, IDisposable
   private CancellationTokenSource? _cancellationTokenSource;
   private Func<FluentKeyCodeEventArgs, Task>? _keyDownHandler;
   private bool _keyDownRegistered;
+  private bool _dataLoaded;
+  private bool _fieldsLoaded;
 
   protected virtual bool UsesPageLifecycle => false;
+  internal bool IsPageLoading => UsesPageLifecycle && !(_dataLoaded && _fieldsLoaded);
   public virtual string Title => GetType().Name;
 
   protected virtual IReadOnlyList<PageActionDefinition> CreatePageActions() => [];
@@ -46,6 +49,7 @@ public partial class BlazorEngineComponentBase : IAsyncDisposable, IDisposable
     if (UsesPageLifecycle)
     {
       await LoadVisibleFields();
+      _fieldsLoaded = true;
       if (!_keyDownRegistered)
       {
         _keyDownHandler ??= OnKeyDownAsync;
@@ -59,7 +63,11 @@ public partial class BlazorEngineComponentBase : IAsyncDisposable, IDisposable
 
   protected override async Task OnInitializedAsync()
   {
-    if (UsesPageLifecycle) await LoadData();
+    if (UsesPageLifecycle)
+    {
+      await LoadData();
+      _dataLoaded = true;
+    }
     await base.OnInitializedAsync();
   }
 

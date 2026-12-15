@@ -1,0 +1,104 @@
+@using BlazorEngine.Enum
+@using BlazorEngine.Models
+@typeparam T
+
+@if (Field.CustomContent is { } customContent)
+{
+  @customContent(Data, Field)
+}
+else if (_loading)
+{
+  <FluentSpinner Size="SpinnerSize.Tiny" aria-label="@Captions.Instance.Loading" />
+}
+else
+{
+  var href = Field.Href?.Invoke(Data);
+  var icon = _value as Icon ?? (_value as Type)?.ToFluentIcon();
+  if (!string.IsNullOrEmpty(href))
+  {
+    <a href="@href" title="@_value" style="@TextCss()">
+      @if (icon is not null)
+      {
+        <FluentIcon Value="@icon" />
+      }
+      else
+      {
+        @_value
+      }
+    </a>
+  }
+  else if (icon is not null)
+  {
+    <FluentIcon Value="@icon" />
+  }
+  else if (_value is bool enabled)
+  {
+    <span role="img" aria-label="@(enabled ? Captions.Instance.Yes : Captions.Instance.No)">@(enabled ? "✓" : "–")</span>
+  }
+  else
+  {
+    <span title="@_value" style="@TextCss()">@_value</span>
+  }
+}
+
+@code {
+  [Parameter, EditorRequired] public required T Data { get; set; }
+  [Parameter, EditorRequired] public required VisibleField<T> Field { get; set; }
+
+  private T? _lastData;
+  private VisibleField<T>? _lastField;
+  private object? _value;
+  private bool _loading;
+  private bool _isAsync;
+  private int _version;
+
+  protected override void OnParametersSet()
+  {
+    if (_isAsync && ReferenceEquals(Field, _lastField) && ReferenceEquals(Data, _lastData)) return;
+
+    _lastField = Field;
+    _lastData = Data;
+    var version = ++_version;
+    _loading = false;
+    if (Field.CustomContent is not null) return;
+
+    var value = Field.InternalGetAsync(Data);
+    _isAsync = Field.HasAsyncGetter || !value.IsCompletedSuccessfully;
+    if (value.IsCompletedSuccessfully)
+    {
+      _value = value.Result;
+      return;
+    }
+
+    _loading = true;
+    _ = LoadValueAsync(value, version);
+  }
+
+  private async Task LoadValueAsync(ValueTask<object?> value, int version)
+  {
+    object? result;
+    try { result = await value; }
+    catch { result = null; }
+
+    await InvokeAsync(() =>
+    {
+      if (version != _version) return;
+      _value = result;
+      _loading = false;
+      StateHasChanged();
+    });
+  }
+
+  private string TextCss()
+  {
+    var style = Field.TextStyle?.Invoke(Data) switch
+    {
+      TextStyle.Bold => "font-weight: bold;",
+      TextStyle.Italic => "font-style: italic;",
+      TextStyle.Underline => "text-decoration: underline;",
+      TextStyle.Strikethrough => "text-decoration: line-through;",
+      _ => string.Empty
+    };
+    return Field.Color?.Invoke(Data) is { } color ? $"{style}color: {color.ToAttributeValue()};" : style;
+  }
+}

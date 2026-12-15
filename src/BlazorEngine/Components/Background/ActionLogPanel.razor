@@ -9,21 +9,15 @@
 </FluentSwitch>
 
 <div class="action-log-panel" @ref="DivRef">
-    @if (Content.Entries.Count == 0)
-    {
-        <FluentText Color="Color.Default">No log entries yet.</FluentText>
-    }
-    else
-    {
-        <Virtualize Items="@logEntries">
-            <ChildContent>
-                <FluentText Color="@GetColor(context.LogLevel)">
-                    <span class="action-log-timestamp">@context.Timestamp.ToString("HH:mm:ss.fff")</span>
-                    @context.Message
-                </FluentText>
-            </ChildContent>
-        </Virtualize>
-    }
+    <Virtualize Items="@logEntries" ItemSize="26">
+        <ChildContent>
+            <p class="blazorengine-log-entry" data-level="@GetLevel(context.LogLevel)">
+                <span class="action-log-timestamp">@context.Timestamp.ToString("HH:mm:ss.fff")</span>
+                @context.Message
+            </p>
+        </ChildContent>
+        <EmptyContent><p class="blazorengine-log-entry">No log entries yet.</p></EmptyContent>
+    </Virtualize>
 </div>
 </FluentDialogBody>
 
@@ -67,16 +61,13 @@
         }
     }
 
-    private static Color GetColor(LogLevel logLevel)
+    private static string? GetLevel(LogLevel logLevel) => logLevel switch
     {
-        return logLevel switch
-        {
-            LogLevel.Error or LogLevel.Critical => Color.Error,
-            LogLevel.Warning => Color.Warning,
-            LogLevel.Debug or LogLevel.Trace => Color.Lightweight,
-            _ => Color.Default
-        };
-    }
+        LogLevel.Error or LogLevel.Critical => "error",
+        LogLevel.Warning => "warning",
+        LogLevel.Debug or LogLevel.Trace => "verbose",
+        _ => null
+    };
 
 
     public void Dispose()

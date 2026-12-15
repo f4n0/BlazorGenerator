@@ -1,6 +1,7 @@
 ﻿using BlazorEngine.Actions;
 using System.Runtime.CompilerServices;
 using BlazorEngine.Components.Base;
+using BlazorEngine.Models;
 using BlazorEngine.Utils;
 using Microsoft.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
@@ -32,12 +33,19 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
   private static readonly Icon DeleteIcon = new Size16.Delete();
   private static readonly Icon AddIcon = new Size16.Add();
   private static readonly Icon ExportIcon = new Size20.DocumentTableArrowRight();
+  private static readonly Icon SearchIcon = new Size16.Search();
 
+  private readonly string _gridId = Identifier.NewId();
   private readonly ConditionalWeakTable<T, string> _rowIds = new();
-  private int _gridActionsCount;
+  private T? _activeRow;
+  private string? _rowMenuTrigger;
+  private bool _exporting;
   private IEnumerable<T>? _lastDataParameter;
-  private bool _hasDataParameter;
+  private List<VisibleField<T>>? _lastFields;
 
+  private bool CanEdit => ShowButtons && PermissionSet?.Modify == true && EditFormType is not null;
+  private bool CanInsert => ShowButtons && PermissionSet?.Insert == true && EditFormType is not null;
+  private bool CanDelete => ShowButtons && PermissionSet?.Delete == true;
 
   private string GetRowId(T item)
   {
@@ -46,21 +54,24 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
 
   protected override void OnParametersSet()
   {
-    if (_hasDataParameter && !ReferenceEquals(_lastDataParameter, Data))
+    var fieldsChanged = !ReferenceEquals(_lastFields, VisibleFields);
+    var dataChanged = !ReferenceEquals(_lastDataParameter, Data);
+    if (_lastFields is not null && dataChanged)
     {
       ClearSelection();
-      InvalidateFilterCache();
+      _activeRow = null;
+      _rowMenuTrigger = null;
     }
 
-    _lastDataParameter = Data;
-    _hasDataParameter = true;
-    _gridActionsCount = GridActions?.Count() ?? 0;
-    base.OnParametersSet();
-  }
+    if (fieldsChanged && FieldFilters.Count > 0)
+      foreach (var name in FieldFilters.Keys.Where(name => !VisibleFields.Any(field => field.Name == name && CanFilter(field))).ToArray())
+        FieldFilters.Remove(name);
 
-  protected override async Task OnInitializedAsync()
-  {
-    await base.OnInitializedAsync();
+    if (dataChanged || fieldsChanged) InvalidateFilterCache();
+    if (dataChanged || fieldsChanged || !_selectedValues.SetEquals(Selected)) RefreshSelectionSnapshot();
+    _lastDataParameter = Data;
+    _lastFields = VisibleFields;
+    base.OnParametersSet();
   }
 
   private async Task EditAsync(T context)
@@ -76,23 +87,13 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
   protected void HandleSave(T? data)
   {
     OnSave?.Invoke(data);
-    InvalidateFilterCache();
-    InvokeAsync(() =>
-    {
-      RefreshSelectionSnapshot();
-      StateHasChanged();
-    });
+    FiltersChanged();
   }
 
   protected void HandleDelete(T data)
   {
     OnDiscard?.Invoke(data);
-    InvalidateFilterCache();
-    InvokeAsync(() =>
-    {
-      RefreshSelectionSnapshot();
-      StateHasChanged();
-    });
+    FiltersChanged();
   }
 
   protected async Task NewItem()
@@ -100,31 +101,25 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
     var item = OnNewItem?.Invoke();
     item ??= Activator.CreateInstance<T>();
     await EditAsync(item);
-
-    InvalidateFilterCache();
-    await InvokeAsync(() =>
-    {
-      RefreshSelectionSnapshot();
-      StateHasChanged();
-    });
   }
 
   private async Task ExportToExcel()
   {
+    if (_exporting || Data is null) return;
+    _exporting = true;
     try
     {
-      var dataToExport = Selected.Count > 0 ? Selected.ToList() : Data?.ToList();
-      var res = ExcelUtilities.ExportToExcel(dataToExport!, VisibleFields);
-
-      using var streamRef = new DotNetStreamReference(res);
+      var dataToExport = Selected.Count > 0 ? Selected : Data;
+      using var streamRef = new DotNetStreamReference(ExcelUtilities.ExportToExcel(dataToExport, VisibleFields));
       await JSRuntime!.InvokeVoidAsync("downloadFileFromStream",
-        (Context as BlazorEngineComponentBase)!.ComponentDetached,
-        (Context as BlazorEngineComponentBase)?.Title + ".xlsx", streamRef);
+        (Context as BlazorEngineComponentBase)?.ComponentDetached ?? CancellationToken.None,
+        $"{(Context as BlazorEngineComponentBase)?.Title ?? "Export"}.xlsx", streamRef);
     }
     catch (Exception)
     {
       await UIServices!.ShowErrorAsync("Something went wrong while exporting to Excel. Please try again.");
     }
+    finally { _exporting = false; }
   }
 
   private async Task OnKeyDownAsync(FluentKeyCodeEventArgs args)
@@ -169,13 +164,24 @@ public partial class ListDataGrid<T> : IDisposable, IAsyncDisposable where T : c
 
   private async Task HandleRowDoubleClick(FluentDataGridRow<T> row)
   {
-    if (row.Item != null && PermissionSet?.Modify == true) await EditAsync(row.Item);
+    if (row.Item != null && CanEdit) await EditAsync(row.Item);
   }
 
-  private static Task InvokeGridAction(GridActionDefinition<T> action, T rowData)
+  private void OpenRowMenu(T row)
   {
-    return action.ExecuteAsync(rowData);
+    var trigger = GetRowId(row);
+    if (_rowMenuTrigger == trigger) return; // FluentMenu handles its current trigger.
+    _activeRow = row;
+    _rowMenuTrigger = trigger;
   }
+
+  private void OnRowMenuOpenedChanged(string trigger, bool opened)
+  {
+    if (!opened && _rowMenuTrigger == trigger) _rowMenuTrigger = null;
+  }
+
+  private Task InvokeGridAction(GridActionDefinition<T> action) =>
+    _activeRow is { } row ? action.ExecuteAsync(row) : Task.CompletedTask;
 
   internal void Refresh()
   {

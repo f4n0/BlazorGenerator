@@ -10,6 +10,7 @@ public sealed record PageActionDefinition
   public string Caption { get; }
   public string Group { get; }
   public Icon Icon { get; }
+  public ButtonAppearance Appearance { get; init; } = ButtonAppearance.Outline;
   public Func<Task> ExecuteAsync { get; }
 
   public PageActionDefinition(string caption, Action execute, string group = "Default", Icon? icon = null)

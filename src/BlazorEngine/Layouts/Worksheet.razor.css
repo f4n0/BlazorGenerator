@@ -1,30 +1,5 @@
-.worksheet-root {
-  display: flex;
-  flex-flow: column;
-  height: 100%;
-  gap: 4px;
-  min-height: 0;
-  min-width: 0;
-}
-
-.worksheet-header {
-  flex: 0 0 auto;
-}
-
 .worksheet-card {
-  padding: 12px;
-  flex: 0 0 auto;
-}
-
-.worksheet-card ::deep .card-fields-container {
-  height: auto;
-}
-
-.worksheet-list {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 0;
-  min-height: 0;
-  min-width: 0;
-  overflow: hidden;
+  flex: 0 1 auto;
+  max-height: 50%;
+  overflow: auto;
 }

@@ -1,9 +1,9 @@
 .action-log-panel {
-  overflow-y: auto;
-  height: 80%;
+  overflow: auto;
+  max-height: calc(70dvh - 140px);
 }
 
 .action-log-timestamp {
-  color: var(--colorNeutralForeground3);
+  color: var(--colorNeutralForeground2);
   margin-right: 0.5rem;
 }

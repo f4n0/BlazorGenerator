@@ -1,4 +1,4 @@
 ﻿<FluentOverlay @bind-Visible="@_showLock"
-               Opacity="40" FullScreen="true" CloseMode="OverlayCloseMode.Manual">
-  <FluentText>@Captions.Instance.LockUIMessage</FluentText>
+               BackgroundColor="#f5f5f5" Opacity="40" FullScreen="true" CloseMode="OverlayCloseMode.Manual">
+  <div class="ui-lock-message" role="status">@Captions.Instance.LockUIMessage</div>
 </FluentOverlay>

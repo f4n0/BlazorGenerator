@@ -103,6 +103,8 @@ public partial class FormField<T>
 
   protected override Task OnParametersSetAsync()
   {
+    if (IsTableCell) return Task.CompletedTask;
+
     var className = "form-field-control";
     var styles = "width: 100%; min-width: 0; max-width: 100%; margin: 0;";
     var color = Field.Color?.Invoke(Data);
@@ -132,6 +134,8 @@ public partial class FormField<T>
       _currentValueField = Field;
       _currentValueData = Data;
       _currentValue = null;
+      _isValueLoading = false;
+      var version = ++_currentValueVersion;
       var value = Field.Get(new VisibleFieldGetterArgs<T>
       {
         Field = Field,
@@ -149,8 +153,7 @@ public partial class FormField<T>
           else
           {
             _isValueLoading = true;
-            _currentValueVersion++;
-            _ = LoadCurrentValueAsync(_currentValueVersion, vt);
+            _ = LoadCurrentValueAsync(version, vt);
           }
           break;
         case Task<object?> task:
@@ -162,8 +165,7 @@ public partial class FormField<T>
           else
           {
             _isValueLoading = true;
-            _currentValueVersion++;
-            _ = LoadCurrentValueAsync(_currentValueVersion, new ValueTask<object?>(task));
+            _ = LoadCurrentValueAsync(version, new ValueTask<object?>(task));
           }
           break;
         default:
@@ -174,6 +176,7 @@ public partial class FormField<T>
     }
     else
     {
+      _currentValueVersion++;
       _currentValueField = Field;
       _currentValueData = Data;
       _isValueLoading = false;
@@ -186,7 +189,8 @@ public partial class FormField<T>
   {
     try
     {
-      _currentValue = await valueTask;
+      var value = await valueTask;
+      if (version == _currentValueVersion) _currentValue = value;
     }
     catch
     {

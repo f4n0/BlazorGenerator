@@ -62,6 +62,8 @@ public class Products : ListPage<Product>
 }
 ```
 
+   Page actions use outlined buttons by default. Set `Appearance = ButtonAppearance.Primary` on an action to emphasize it.
+
 3. **Register menu entries in your host**. Blazor's normal Router still handles page routes; a page does not have
    to be in the menu to be routable or used as a modal/edit form.
 
@@ -82,6 +84,13 @@ Run default, and menu icons keep the Filled Balloon default.
 4. **See the Demo**: `Demo/TestShared/DemoRegistration.cs` is the single registration block shared by all four demo
    hosts. The `Demo/TestShared` project contains sample models and demonstrates all features. Explore it for
    real-world usage.
+
+For `GetAsync` fields, supply `.GridValue(row => row.Name)` if the column needs to participate in search, sorting,
+filters, or Excel export. The grid doesn't call async display getters for those operations.
+`ShowButtons` controls the built-in New, Edit, and Delete actions; custom actions and export are configured separately.
+
+For responsive layouts in browser hosts, include `<meta name="viewport" content="width=device-width, initial-scale=1">`
+in the host page's `<head>`.
 
 ## Getting Started
 

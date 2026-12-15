@@ -1,9 +1,8 @@
-@using BlazorEngine.Enum
 @typeparam T
 
 @if (IsTableCell)
 {
-    @TableCell
+    <GridField Data="Data" Field="Field" T="T" />
 }
 else if (Field.Get != null && _isValueLoading)
 {
@@ -144,60 +143,6 @@ else
                              TextInputType="@Field.TextInputType" Immediate="@Field.Immediate"
                              Appearance="TextInputAppearance.FilledDarker" EndTemplate="@DrillDownOrLookup()"
                              Placeholder="@Field.PlaceHolder" @attributes="_commonAttributes" />
-        }
-    };
-
-    RenderFragment TableCell => __builder =>
-    {
-        if (Field.Get != null && _isValueLoading)
-        {
-            <FluentSpinner Size="SpinnerSize.Tiny" />
-            return;
-        }
-        if (Field.CustomContent != null)
-        {
-            @Field.CustomContent.Invoke(Data, Field)
-            return;
-        }
-        var current = CurrentValue;
-        var link = Field.Href?.Invoke(Data) ?? string.Empty;
-        var style = Field.TextStyle?.Invoke(Data) switch
-        {
-            TextStyle.Bold => "font-weight: bold;",
-            TextStyle.Italic => "font-style: italic;",
-            TextStyle.Underline => "text-decoration: underline;",
-            TextStyle.Strikethrough => "text-decoration: line-through;",
-            _ => string.Empty
-        };
-        var color = Field.Color?.Invoke(Data);
-        if (color != null) style += "color: " + color.ToAttributeValue() + ";";
-        if (string.IsNullOrEmpty(link))
-        {
-            if (current is Icon || Field.FieldType == typeof(Type))
-            {
-                <FluentIcon Value="@GetIcon(current)" />
-            }
-            else if (Field.FieldType == typeof(bool))
-            {
-                <FluentCheckbox Value="@(Convert.ToBoolean(current))" ReadOnly="true" Style="margin: 0;" />
-            }
-            else
-            {
-                <span title="@current" style="@style">@current</span>
-            }
-        }
-        else
-        {
-            <a href="@link" title="@current" style="@style">
-                @if (current is Icon || Field.FieldType == typeof(Type))
-                {
-                    <FluentIcon Value="@GetIcon(current)" />
-                }
-                else
-                {
-                    @current
-                }
-            </a>
         }
     };
 

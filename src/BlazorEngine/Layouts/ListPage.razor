@@ -1,21 +1,16 @@
 ﻿@typeparam T
 @inherits BlazorEngineComponentBase
 @{
-  var pageActions = CreatePageActions();
+  var pageActions = ShowActions ? CreatePageActions() : [];
   var gridActions = CreateGridActions();
 }
 
 <PageTitle>@Title</PageTitle>
-<div class="list-page-root">
+<div class="list-page-root blazorengine-page">
   <div class="list-page-header">
-
-    @if (ShowActions)
-    {
-      <ActionBar Context="this" PageActions="pageActions"/>
-    }
-
+    <ActionBar Context="this" PageActions="pageActions" />
   </div>
-  <div class="list-page-content contentblock">
+  <div class="list-page-content blazorengine-page-content contentblock">
 
     <ListDataGrid T="T"
                   Context="this"

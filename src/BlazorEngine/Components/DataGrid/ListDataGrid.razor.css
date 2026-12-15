@@ -1,102 +1,110 @@
-.GridContainer {
-  overflow: hidden;
+.datagrid-container {
   height: 100%;
-  flex: 1 1 0;
-  min-height: 0;
-  min-width: 0;
-  display: flex;
-  flex-flow: column;
-  gap: 4px;
 }
 
-.GridContainer ::deep .datagrid-keyboard-scope {
+.datagrid-container,
+.datagrid-container ::deep .datagrid-keyboard-scope {
   display: flex;
   flex-direction: column;
   flex: 1 1 0;
   min-height: 0;
   min-width: 0;
-  overflow: hidden;
 }
 
-.GridContainer ::deep .datagrid-toolbar {
-  padding: 4px 8px;
-  flex: 0 0 auto;
-  margin-bottom: 4px;
-  background: transparent;
+.datagrid-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.datagrid-toolbar ::deep .datagrid-search {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.datagrid-count {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--colorNeutralForeground2);
+  font-size: var(--fontSizeBase200, 12px);
 }
 
 .datagrid-table-wrapper {
-  overflow: auto;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   min-width: 0;
-  -webkit-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
+  overflow: auto;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusMedium, 4px);
 }
 
-.datagrid-header-add-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.datagrid-table-wrapper:focus-visible,
+.datagrid-table-wrapper ::deep :focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2, currentColor);
+  outline-offset: -2px;
 }
 
 .datagrid-row-actions {
   display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
   justify-content: center;
   gap: 4px;
 }
 
-.datagrid-table-wrapper ::deep th,
-.datagrid-table-wrapper ::deep td {
+.datagrid-container ::deep .datagrid-row-menu {
+  max-width: min(20rem, calc(100vw - 24px));
+}
+
+.datagrid-table-wrapper ::deep :is(th, td) {
   box-sizing: border-box;
 }
 
-/* V5 sets a 40px header minimum inline; match the compact row height. */
+/* Keep the sticky header consistent with the compact rows. */
 .datagrid-table-wrapper ::deep th[cell-type="columnheader"] {
   height: 32px !important;
   min-height: 32px !important;
   padding: 0 4px;
 }
 
-.datagrid-table-wrapper ::deep th[col-select="true"],
-.datagrid-table-wrapper ::deep td[col-select="true"] {
+.datagrid-table-wrapper ::deep :is(th, td)[col-select="true"] {
   padding-block: 0 !important;
 }
 
 .datagrid-table-wrapper ::deep th [col-sort-button] {
   height: 24px;
   min-height: 24px;
-  padding: 0 8px;
-  box-sizing: border-box;
   font-size: var(--fontSizeBase200);
-  line-height: var(--lineHeightBase200);
-}
-
-.datagrid-table-wrapper ::deep th > fluent-menu {
-  display: contents;
 }
 
 .datagrid-table-wrapper ::deep td:not([col-select="true"]) {
   padding-inline: 12px;
 }
 
-.datagrid-table-wrapper ::deep th.datagrid-row-menu-column,
-.datagrid-table-wrapper ::deep th.datagrid-actions-column,
-.datagrid-table-wrapper ::deep td.datagrid-row-menu-column,
-.datagrid-table-wrapper ::deep td.datagrid-actions-column {
-  padding-inline: 8px;
+.datagrid-table-wrapper ::deep tr.datagrid-selected > td {
+  background: var(--colorNeutralBackground1Selected, var(--colorNeutralBackground3));
 }
 
-.datagrid-context-menu {
-  display: contents;
-}
-
-.datagrid-loading {
+.datagrid-empty {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 40px;
+  gap: 8px;
+  min-height: 6rem;
+  color: var(--colorNeutralForeground2);
+}
+
+@media (max-width: 600px) {
+  .datagrid-toolbar ::deep .datagrid-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .datagrid-toolbar ::deep fluent-button {
+    min-height: 40px;
+  }
 }

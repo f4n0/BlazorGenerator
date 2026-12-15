@@ -12,6 +12,57 @@ body {
   color: var(--colorNeutralForeground1);
 }
 
+.blazorengine-layout .layout-header-area {
+  position: relative;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--colorNeutralStroke2);
+}
+
+.blazorengine-layout .layout-main-area {
+  padding: 12px 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.blazorengine-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  gap: 12px;
+}
+
+.blazorengine-page-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+.blazorengine-log-entry {
+  box-sizing: border-box;
+  height: 26px;
+  margin: 0;
+  padding: 3px 4px;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--colorNeutralForeground1);
+}
+
+.blazorengine-log-entry[data-level="warning"] {
+  color: var(--colorStatusWarningForeground2, var(--colorNeutralForeground1));
+}
+
+.blazorengine-log-entry[data-level="error"] {
+  color: var(--colorStatusDangerForeground1, var(--colorNeutralForeground1));
+}
+
+.blazorengine-log-entry[data-level="verbose"] {
+  color: var(--colorNeutralForeground2, var(--colorNeutralForeground1));
+}
 
 @media (max-width: 600px) {
   .main {
@@ -21,6 +72,10 @@ body {
 
   .navmenu {
     width: 100%;
+  }
+
+  .blazorengine-layout .layout-main-area {
+    padding: 8px;
   }
 }
 

@@ -4,19 +4,14 @@
 
 
 @{
-  var pageActions = CreatePageActions();
+  var pageActions = ShowActions ? CreatePageActions() : [];
   var gridActions = CreateGridActions();
 }
 
 <PageTitle>@Title</PageTitle>
-<div class="worksheet-root">
+<div class="worksheet-root blazorengine-page">
   <div class="worksheet-header">
-
-    @if (ShowActions)
-    {
-      <ActionBar Context="this" PageActions="pageActions"/>
-    }
-
+    <ActionBar Context="this" PageActions="pageActions" />
   </div>
   <div class="worksheet-card contentblock">
     <CardFields T="TData"
@@ -30,7 +25,7 @@
                 OnSave="data => OnSave(data)"/>
   </div>
 
-  <div class="worksheet-list contentblock">
+  <div class="worksheet-list blazorengine-page-content contentblock">
     <ListDataGrid T="TList"
                   @ref="List"
                   Context="this"

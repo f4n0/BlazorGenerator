@@ -42,6 +42,8 @@ public class VisibleField<T>
   public Action<VisibleFieldSetterArgs<T>>? Set { get; set; }
   public Action<VisibleFieldSetterArgs<T>>? OnChange { get; set; }
   public Func<VisibleFieldGetterArgs<T>, object?>? Get { get; set; }
+  public Func<T, object?>? GridValue { get; set; }
+  internal bool HasAsyncGetter { get; set; }
   public bool Immediate { get; set; } = false;
   public bool Additional { get; set; } = false;
   public TextInputType TextInputType { get; set; } = TextInputType.Text;
@@ -94,14 +96,7 @@ public class VisibleField<T>
 
   internal object? InternalGet(T data)
   {
-    if (Get == null)
-      return null;
-
-    var value = Get(new VisibleFieldGetterArgs<T>
-    {
-      Field = this,
-      Data = data
-    });
+    var value = GetValue(data);
 
     return value switch
     {
@@ -115,14 +110,7 @@ public class VisibleField<T>
 
   internal ValueTask<object?> InternalGetAsync(T data)
   {
-    if (Get == null)
-      return new ValueTask<object?>((object?)null);
-
-    var value = Get(new VisibleFieldGetterArgs<T>
-    {
-      Field = this,
-      Data = data
-    });
+    var value = GetValue(data);
 
     return value switch
     {
@@ -131,6 +119,10 @@ public class VisibleField<T>
       _ => new ValueTask<object?>(value)
     };
   }
+
+  internal object? GetGridValue(T data) => GridValue is { } get ? get(data) : HasAsyncGetter ? null : InternalGet(data);
+
+  private object? GetValue(T data) => Get?.Invoke(new VisibleFieldGetterArgs<T> { Field = this, Data = data });
 
   internal void InternalChange(T data, string? value)
   {

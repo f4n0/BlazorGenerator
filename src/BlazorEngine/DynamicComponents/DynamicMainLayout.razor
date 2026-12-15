@@ -3,13 +3,13 @@
 @implements IMainLayout
 
 <FluentLayout Class="blazorengine-layout" Height="100dvh" OnBreakpointEnter="@(mobile => _isMobile = mobile)">
-  <FluentLayoutItem Area="LayoutArea.Header" Height="45px" Style="padding: 4px 8px;">
+  <FluentLayoutItem Area="LayoutArea.Header" Height="48px" Class="layout-header-area">
     <div class="layout-header">
       <div class="layout-header-start">
         <FluentLayoutHamburger IconTitle="@Captions.Instance.Navigation" PanelHeader="@Captions.Instance.Navigation">
           <NavMenu Collapsible="false" Expanded="true" />
         </FluentLayoutHamburger>
-        <Back />
+        <Back IconOnly="_isMobile" />
       </div>
       <span class="layout-application-name">@BlazorEngineSettings.Instance.ApplicationName</span>
       <div class="layout-header-toolbar">
@@ -32,21 +32,25 @@
         }
       </div>
     </div>
+    <div class="layout-header-progress">
+      <ProgressBar />
+    </div>
   </FluentLayoutItem>
   <FluentLayoutItem Area="LayoutArea.Navigation" Width="@(_navigationExpanded ? "250px" : "48px")"
                     Style="min-width: 0; overflow: hidden;">
     <NavMenu Collapsible="@(!_isMobile)" Expanded="@(_isMobile || _navigationExpanded)"
              ExpandedChanged="@(expanded => _navigationExpanded = expanded)" />
   </FluentLayoutItem>
-  <FluentLayoutItem Area="LayoutArea.Content" Style="padding: 10px 10px 1px; min-width: 0;">
+  <FluentLayoutItem Area="LayoutArea.Content" Class="layout-main-area">
     <FluentProviders />
     <div hidden>
       <FluentMessageBarProvider Section="@BackgroundExecutor.SectionName" />
     </div>
-    <ProgressBar />
     <UILock />
     <main id="blazorengine-main" class="layout-content" tabindex="-1">
-      @Body
+      <CascadingValue Name="BlazorEngineIsMobile" Value="_isMobile">
+        @Body
+      </CascadingValue>
     </main>
   </FluentLayoutItem>
 </FluentLayout>

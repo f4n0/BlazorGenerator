@@ -1,159 +1,127 @@
-﻿@typeparam T
-<!--suppress CssUnresolvedCustomProperty, CssUnusedSymbol -->
-@* ReSharper disable  AssignmentInsteadOfDiscard *@
+@typeparam T
+@{
+  var isLoading = Context is BlazorEngineComponentBase { IsPageLoading: true };
+  var captions = Captions.Instance;
+}
 
-<div class="GridContainer">
-    <FluentKeyCode OnKeyDown="@OnKeyDownAsync" OnKeyUp="@OnKeyUpAsync" IgnoreModifier="false" tabindex="0"
-                   TagName="FluentKeyCodeTag.Div" Class="datagrid-keyboard-scope"
-                   Only="@SearchKeyCodes" StopPropagation="true" StopRepeat="true" PreventDefaultOnly="@PreventDefaultKeyCodes">
-        <div class="datagrid-toolbar" style="display: flex; align-items: center; gap: 8px;">
-            <FluentTextInput @bind-Value="_searchValue" AriaLabel="Search" Placeholder="@(Captions.Instance.Search + "...")"
-                          Style="width: min(100%, 20rem); margin: 0;"
-                          Autofocus="true"
-                          Immediate="true" ImmediateDelay="500"
-                          @bind-Value:after="HandleSearchInput" @ref="SearchBarRef">
-                <StartTemplate><FluentIcon Value="@(new Icons.Regular.Size16.Search())" /></StartTemplate>
-            </FluentTextInput>
-            <FluentSpacer />
-            @if (Selected.Count > 0)
-            {
-                <FluentText Style="color: var(--colorNeutralForeground3); margin-right: 8px;">
-                    @Selected.Count selected
-                </FluentText>
-            }
-            @if (ShowExportToExcel)
-            {
-                <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="ExportToExcel"
-                              Title="@Captions.Instance.ExportExcel"
-                              IconStart="@ExportIcon">
-                </FluentButton>
-            }
-        </div>
-        @if (VisibleFields.Count > 0)
+<div class="datagrid-container">
+  <FluentKeyCode OnKeyDown="OnKeyDownAsync" OnKeyUp="OnKeyUpAsync" IgnoreModifier="false" tabindex="0"
+                 TagName="FluentKeyCodeTag.Div" Class="datagrid-keyboard-scope"
+                 Only="SearchKeyCodes" StopPropagation="true" StopRepeat="true" PreventDefaultOnly="PreventDefaultKeyCodes">
+    <div class="datagrid-toolbar">
+      <FluentTextInput Class="datagrid-search" @bind-Value="_searchValue" AriaLabel="@captions.Search"
+                       Placeholder="@captions.Search" Immediate="true" ImmediateDelay="250"
+                       @bind-Value:after="FiltersChanged" @ref="SearchBarRef">
+        <StartTemplate><FluentIcon Value="@SearchIcon" /></StartTemplate>
+      </FluentTextInput>
+      @if (HasFilters)
+      {
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="ClearFiltersAsync">@captions.ClearFilters</FluentButton>
+      }
+      <span class="datagrid-count" role="status">
+        @if (!isLoading && VisibleFields.Count > 0)
         {
-            <div class="datagrid-table-wrapper">
-                <FluentDataGrid Items="@FilteredData"
-                                TGridItem="T"
-                                ResizableColumns="true"
-                                Virtualize="UseVirtualization"
-                                GenerateHeader="DataGridGeneratedHeaderType.Sticky"
-                                DisplayMode="DataGridDisplayMode.Table"
-                                ShowHover="@true"
-                                HeaderCellAsButtonWithMenu="true"
-                                OnCellClick="@HandleCellClick"
-                                OnRowDoubleClick="@HandleRowDoubleClick"
-                                Style="width: 100%;"
-                                ItemSize="32"
-                                RowSize="DataGridRowSize.Small"
-                                ResizeType="DataGridResizeType.Discrete"
-                                ResizeColumnOnAllRows="false"
-                                Id="table">
-
-                    <SelectColumn TGridItem="T"
-                                  SelectMode="DataGridSelectMode.Multiple"
-                                  SelectFromEntireRow="false"
-                                  SelectedItems="@_selectedSnapshot"
-                                  SelectAll="@_selectAll"
-                                  OnSelect="@HandleSelectionChange"
-                                  SelectAllChanged="@HandleSelectAllChanged"
-                                  Width="50px"
-                                  MinWidth="50px" />
-
-                    @if (_gridActionsCount > 0)
-                    {
-                        <TemplateColumn Title="&nbsp;" Align="@DataGridCellAlignment.Center" Width="48px" MinWidth="48px"
-                                        Class="datagrid-row-menu-column" Style="padding: 0 8px;">
-                            <ChildContent>
-                                <FluentButton Id="@GetRowId(context!)"
-                                              Appearance="ButtonAppearance.Outline"
-                                              IconOnly="true"
-                                              Size="ButtonSize.Small"
-                                              Title="@Captions.Instance.MoreActions"
-                                              IconEnd="@MoreVerticalIcon" />
-
-                                <div class="datagrid-context-menu">
-                                    <FluentMenu Trigger="@GetRowId(context!)" Style="display: contents;">
-                                      <FluentMenuList>
-                                        @foreach (var a in GridActions ?? [])
-                                        {
-                                            <FluentMenuItem Label="@a.Caption" OnClick="@(_ => InvokeGridAction(a, context!))"
-                                                            IconStart="@a.Icon" />
-                                        }
-                                      </FluentMenuList>
-                                    </FluentMenu>
-                                </div>
-                            </ChildContent>
-                        </TemplateColumn>
-                    }
-
-                    @foreach (var field in VisibleFields)
-                    {
-                        <TemplateColumn Context="data"
-                                        Sortable="true"
-                                        Title="@field.Caption"
-                                        SortBy="GridSort<T>.ByAscending(p => field.InternalGet(p))"
-                                        Filtered="@(!string.IsNullOrWhiteSpace(GetFilterValue(field.Name)))"
-                                        Width="auto">
-                            <ChildContent>
-                                <FormField IsTableCell="true" Data="data" Field="field" T="T" />
-                            </ChildContent>
-                            <ColumnOptions>
-                                <div class="search-box">
-                                    @{
-                                        GetFilterValue(field.Name);
-                                        var name = field.Name;
-                                    }
-                                    <FluentTextInput Autofocus="true" Immediate="true"
-                                                     Value="@FieldFilters[name]"
-                                                     ValueChanged="@(value => HandleFilter(value, field))"
-                                                     Placeholder="@field.Caption">
-                                        <StartTemplate><FluentIcon Value="@(new Icons.Regular.Size16.Search())" /></StartTemplate>
-                                    </FluentTextInput>
-                                </div>
-                            </ColumnOptions>
-                        </TemplateColumn>
-                    }
-
-                    @if (PermissionSet!.Modify || PermissionSet!.Delete || PermissionSet!.Insert)
-                    {
-                        <TemplateColumn Title="Actions" Align="@DataGridCellAlignment.Center" Width="96px" MinWidth="96px"
-                                        Class="datagrid-actions-column" Style="padding: 0 8px;">
-                            <ChildContent>
-                                <div class="datagrid-row-actions">
-                                    @if (PermissionSet!.Modify)
-                                    {
-                                        <FluentButton IconEnd="@EditIcon" Appearance="ButtonAppearance.Subtle"
-                                                      IconOnly="true" Size="ButtonSize.Small"
-                                                      OnClick="@(() => EditAsync(context))" Title="Edit" />
-                                    }
-                                    @if (PermissionSet!.Delete)
-                                    {
-                                        <FluentButton IconEnd="@DeleteIcon" Appearance="ButtonAppearance.Subtle"
-                                                      IconOnly="true" Size="ButtonSize.Small"
-                                                      OnClick="@(() => HandleDelete(context))" Title="Delete" />
-                                    }
-                                </div>
-                            </ChildContent>
-                            <HeaderCellItemTemplate>
-                                @if (PermissionSet!.Insert)
-                                {
-                                    <div class="datagrid-header-add-btn">
-                                        <FluentButton IconEnd="@AddIcon" Appearance="ButtonAppearance.Primary" OnClick="@(() => NewItem())"
-                                                      IconOnly="true" Size="ButtonSize.Small"
-                                                      Title="Add new" />
-                                    </div>
-                                }
-                            </HeaderCellItemTemplate>
-                        </TemplateColumn>
-                    }
-                </FluentDataGrid>
-            </div>
+          @string.Format(captions.ResultCount, FilteredItems.Count)
+          @if (Selected.Count > 0)
+          {
+            <span> · @string.Format(captions.SelectedCount, Selected.Count)</span>
+          }
         }
-        else
-        {
-            <div class="datagrid-loading">
-                <FluentSpinner />
-            </div>
-        }
-    </FluentKeyCode>
+      </span>
+      @if (CanInsert)
+      {
+        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@AddIcon" OnClick="NewItem">@captions.New</FluentButton>
+      }
+      @if (ShowExportToExcel)
+      {
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="ExportToExcel" Disabled="@(isLoading || _exporting || Data is null)"
+                      IconOnly="true" aria-label="@captions.ExportExcel" Title="@captions.ExportExcel" IconStart="@ExportIcon" />
+      }
+    </div>
+
+    @if (isLoading || VisibleFields.Count == 0)
+    {
+      <div class="datagrid-empty" role="status">
+        @if (isLoading) { <FluentSpinner /> }
+        @(isLoading ? captions.Loading : captions.NoColumns)
+      </div>
+    }
+    else
+    {
+      <div class="datagrid-table-wrapper" tabindex="0" role="region" aria-label="@((Context as BlazorEngineComponentBase)?.Title)">
+        <FluentDataGrid Items="FilteredData" TGridItem="T" Id="@_gridId"
+                        ResizableColumns="true" Virtualize="UseVirtualization" GenerateHeader="DataGridGeneratedHeaderType.Sticky"
+                        DisplayMode="DataGridDisplayMode.Table" ShowHover="true" HeaderCellAsButtonWithMenu="true"
+                        OnCellClick="HandleCellClick" OnRowDoubleClick="HandleRowDoubleClick" RowClass="GetRowClass"
+                        Style="width: 100%;" ItemSize="32" RowSize="DataGridRowSize.Small"
+                        ResizeType="DataGridResizeType.Discrete" ResizeColumnOnAllRows="false">
+          <EmptyContent>
+            <div class="datagrid-empty">@(HasFilters ? captions.NoMatches : captions.NoRecords)</div>
+          </EmptyContent>
+          <ChildContent>
+            <SelectColumn TGridItem="T" SelectMode="DataGridSelectMode.Multiple" SelectFromEntireRow="false"
+                          SelectedItems="_selectedSnapshot" SelectAll="_selectAll" OnSelect="HandleSelectionChange"
+                          SelectAllChanged="HandleSelectAllChanged" Width="44px" MinWidth="44px" />
+
+            @foreach (var field in VisibleFields)
+            {
+              var canFilter = CanFilter(field);
+              <TemplateColumn @key="field.Name" Context="data" Title="@field.Caption" Sortable="canFilter"
+                              SortBy="@(canFilter ? GridSort<T>.ByAscending(row => field.GetGridValue(row)) : null)"
+                              Filtered="@FieldFilters.ContainsKey(field.Name)" ColumnOptions="@(canFilter ? ColumnFilter(field) : null)"
+                              Width="auto" MinWidth="96px">
+                <ChildContent><GridField Data="data" Field="field" T="T" /></ChildContent>
+              </TemplateColumn>
+            }
+
+            @if (CanEdit || CanDelete || GridActions.Count > 0)
+            {
+              <TemplateColumn Title="@captions.Actions" Align="DataGridCellAlignment.Center" Class="datagrid-actions-column" Width="auto">
+                <div class="datagrid-row-actions" @onclick:stopPropagation @ondblclick:stopPropagation>
+                  @if (CanEdit)
+                  {
+                    <FluentButton IconStart="@EditIcon" Appearance="ButtonAppearance.Subtle" IconOnly="true" Size="ButtonSize.Small"
+                                  OnClick="@(() => EditAsync(context))" Title="@captions.Edit" aria-label="@captions.Edit" />
+                  }
+                  @if (CanDelete)
+                  {
+                    <FluentButton IconStart="@DeleteIcon" Appearance="ButtonAppearance.Subtle" IconOnly="true" Size="ButtonSize.Small"
+                                  OnClick="@(() => HandleDelete(context))" Title="@captions.Delete" aria-label="@captions.Delete" />
+                  }
+                  @if (GridActions.Count > 0)
+                  {
+                    <FluentButton Id="@GetRowId(context)" Appearance="ButtonAppearance.Subtle" IconOnly="true" Size="ButtonSize.Small"
+                                  IconStart="@MoreVerticalIcon" Title="@captions.MoreActions" aria-label="@captions.MoreActions"
+                                  aria-haspopup="menu" OnClick="@(() => OpenRowMenu(context))" />
+                  }
+                </div>
+              </TemplateColumn>
+            }
+          </ChildContent>
+        </FluentDataGrid>
+      </div>
+    }
+
+    @if (_rowMenuTrigger is not null && GridActions.Count > 0)
+    {
+      var trigger = _rowMenuTrigger;
+      <FluentMenu @key="trigger" Trigger="@trigger" CloseOnScroll="true" RenderWhen="@(() => true)"
+                  OpenedChanged="@(opened => OnRowMenuOpenedChanged(trigger, opened))" Style="display: contents;">
+        <FluentMenuList Class="datagrid-row-menu">
+          @foreach (var action in GridActions)
+          {
+            <FluentMenuItem Label="@action.Caption" IconStart="@action.Icon" OnClick="@(_ => InvokeGridAction(action))" />
+          }
+        </FluentMenuList>
+      </FluentMenu>
+    }
+  </FluentKeyCode>
 </div>
+
+@code {
+  private RenderFragment ColumnFilter(BlazorEngine.Models.VisibleField<T> field) => @<FluentTextInput Autofocus="true"
+    Immediate="true" ImmediateDelay="250" Value="@FieldFilters.GetValueOrDefault(field.Name)"
+    ValueChanged="@(value => HandleFilter(value, field.Name))" Placeholder="@field.Caption" AriaLabel="@field.Caption">
+    <StartTemplate><FluentIcon Value="@SearchIcon" /></StartTemplate>
+  </FluentTextInput>;
+}

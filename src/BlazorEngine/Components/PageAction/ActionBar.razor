@@ -1,17 +1,17 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Icons.Regular
 
 <div class="actionbar-wrapper">
-  <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8px" Class="actionbar" role="toolbar">
-    <FluentText Weight="TextWeight.Bold" Size="TextSize.Size500" Class="actionbar-title">
-      @((Context as BlazorEngineComponentBase)?.Title)
-    </FluentText>
+  <h1 class="actionbar-title" tabindex="-1">@((Context as BlazorEngineComponentBase)?.Title)</h1>
+  @if (_overflowGroups.Count > 0)
+  {
+  <div class="actionbar" role="group" aria-label="@Captions.Instance.Actions">
     <FluentOverflow TItem="ActionGroup" Items="@_overflowGroups" Class="actionbar-overflow">
       <ItemTemplate Context="group">
         <div class="actionbar-item">
           @if (group.Actions.Count == 1)
           {
             var action = group.Actions[0];
-            <FluentButton Appearance="ButtonAppearance.Subtle"
+            <FluentButton Appearance="@action.Appearance"
                           OnClick="@(() => InvokeActionAsync(action))"
                           IconStart="@action.Icon">
               @action.Caption
@@ -21,7 +21,7 @@
           {
             var first = group.Actions[0];
             <SplitButton Title="@first.Caption" Icon="@first.Icon"
-                         Appearance="ButtonAppearance.Subtle" OnClick="@(() => InvokeActionAsync(first))">
+                         Appearance="@first.Appearance" OnClick="@(() => InvokeActionAsync(first))">
               @foreach (var action in group.Actions)
               {
                 <SplitButtonItem OnClick="@(() => InvokeActionAsync(action))"
@@ -36,7 +36,7 @@
                       IconEnd="@(new Size16.MoreHorizontal())" IconOnly="true" Title="@Captions.Instance.MoreActions" />
       </MoreTemplate>
       <OverflowTemplate>
-        <FluentPopover AnchorId="@context.IdMoreButton" @bind-Opened="OpenMore" Style="width: 320px;">
+        <FluentPopover AnchorId="@context.IdMoreButton" @bind-Opened="OpenMore" Style="width: min(320px, calc(100vw - 32px));">
           <FluentStack Orientation="Orientation.Vertical" VerticalGap="2px" Style="padding: 6px;">
             @foreach (var group in context.Items)
             {
@@ -47,7 +47,8 @@
               }
               @foreach (var action in group.Actions)
               {
-                <FluentButton Appearance="ButtonAppearance.Subtle" Style="width: 100%; justify-content: flex-start;"
+                <FluentButton Class="actionbar-overflow-action" Appearance="ButtonAppearance.Subtle"
+                              Style="width: 100%; justify-content: flex-start;"
                               OnClick="@(() => InvokeOverflowActionAsync(action))"
                               IconStart="@action.Icon">
                   @action.Caption
@@ -58,6 +59,6 @@
         </FluentPopover>
       </OverflowTemplate>
     </FluentOverflow>
-  </FluentStack>
-  <FluentDivider />
+  </div>
+  }
 </div>

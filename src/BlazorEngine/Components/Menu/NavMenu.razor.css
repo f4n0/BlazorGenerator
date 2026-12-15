@@ -1,7 +1,7 @@
 .navmenu {
   background: var(--colorNeutralBackground2);
   height: 100%;
-  box-shadow: var(--shadow4);
+  border-inline-end: 1px solid var(--colorNeutralStroke2);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -12,6 +12,11 @@
 .navmenu ::deep .navmenu-items {
   flex: 1 1 0;
   min-height: 0;
+  overflow: auto;
+}
+
+.navmenu ::deep [aria-current="page"] {
+  font-weight: 600;
 }
 
 .navmenu-header {
@@ -30,17 +35,30 @@
   overflow-x: hidden;
 }
 
+.navmenu-collapsed ::deep .fluent-nav {
+  padding-inline: 4px;
+}
+
 .navmenu-collapsed ::deep .fluent-navitem,
 .navmenu-collapsed ::deep .fluent-navcategoryitem {
   font-size: 0;
   min-height: 40px;
-  padding-inline: 8px;
+  padding-inline: 0;
+  gap: 0;
+  align-items: center;
   justify-content: center;
 }
 
 .navmenu-collapsed ::deep .fluent-navitem > .icon,
 .navmenu-collapsed ::deep .fluent-navcategoryitem > .icon {
+  flex: none;
   margin: 0;
+}
+
+.navmenu-collapsed ::deep .fluent-navitem.active::after,
+.navmenu-collapsed ::deep .fluent-navcategoryitem.active::after {
+  inset-inline-start: 0;
+  margin-inline-start: 0;
 }
 
 .navmenu-collapsed ::deep .expand-icon,

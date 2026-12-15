@@ -1,4 +1,4 @@
 .log-scroll {
-  overflow-y: auto;
-  max-height: calc(60vh - 100px);
+  overflow: auto;
+  max-height: calc(60dvh - 100px);
 }

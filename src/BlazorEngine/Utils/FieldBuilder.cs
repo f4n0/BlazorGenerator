@@ -64,18 +64,28 @@ public class FieldBuilder<T>(VisibleField<T> field)
   public FieldBuilder<T> Get(Func<VisibleFieldGetterArgs<T>, object?>? getFunc)
   {
     field.Get = getFunc;
+    field.HasAsyncGetter = false;
     return this;
   }
 
   public FieldBuilder<T> GetAsync(Func<VisibleFieldGetterArgs<T>, ValueTask<object?>>? getFunc)
   {
     field.Get = getFunc is null ? null : args => getFunc(args);
+    field.HasAsyncGetter = getFunc is not null;
     return this;
   }
 
   public FieldBuilder<T> GetAsync(Func<VisibleFieldGetterArgs<T>, Task<object?>>? getFunc)
   {
     field.Get = getFunc is null ? null : args => getFunc(args);
+    field.HasAsyncGetter = getFunc is not null;
+    return this;
+  }
+
+  /// <summary>Provides a synchronous value for grid search, filtering, and sorting.</summary>
+  public FieldBuilder<T> GridValue(Func<T, object?> value)
+  {
+    field.GridValue = value;
     return this;
   }
 

@@ -16,6 +16,18 @@
   min-width: 0;
 }
 
+.layout-header-progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  pointer-events: none;
+}
+
+.layout-header-progress ::deep fluent-progress-bar {
+  display: block;
+  width: 100%;
+}
+
 .layout-application-name {
   justify-self: center;
   font-weight: 600;

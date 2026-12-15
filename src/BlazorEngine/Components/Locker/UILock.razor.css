@@ -1,0 +1,7 @@
+.ui-lock-message {
+  padding: 16px 24px;
+  border-radius: var(--borderRadiusMedium, 4px);
+  background: #fafafa;
+  color: #242424;
+  box-shadow: var(--shadow8);
+}

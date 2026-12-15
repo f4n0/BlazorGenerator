@@ -12,9 +12,9 @@
   </TitleActionTemplate>
   <ChildContent>
     <div class="log-scroll" @ref="_scrollElement">
-      <Virtualize Items="Logger.Logs.GetLogs()">
+      <Virtualize Items="Logger.Logs.GetLogs()" ItemSize="26">
         <ChildContent>
-          <FluentText Color="@ConvertToColor(context.Item2)" Block="true">@context.Item1</FluentText>
+          <p class="blazorengine-log-entry" data-level="@GetLevel(context.Item2)">@context.Item1</p>
         </ChildContent>
         <EmptyContent><FluentText>@Captions.Instance.NoLog</FluentText></EmptyContent>
       </Virtualize>
@@ -49,11 +49,11 @@
     StateHasChanged();
   }
 
-  private static Color ConvertToColor(LogType type) => type switch
+  private static string? GetLevel(LogType type) => type switch
   {
-    LogType.Error => Color.Error,
-    LogType.Warning => Color.Warning,
-    _ => Color.Default
+    LogType.Error => "error",
+    LogType.Warning => "warning",
+    _ => null
   };
 
   protected override Task OnActionClickedAsync(bool primary) => DialogInstance.CancelAsync();

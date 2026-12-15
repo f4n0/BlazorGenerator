@@ -3,6 +3,7 @@ using BlazorEngine.Actions;
 using BlazorEngine.Fields;
 using BlazorEngine.Components.Base;
 using BlazorEngine.Models;
+using Microsoft.AspNetCore.Components;
 
 namespace BlazorEngine.Layouts;
 
@@ -10,6 +11,8 @@ public partial class TwoList<TFirstList, TSecondList> : BlazorEngineComponentBas
   where TFirstList : class
   where TSecondList : class
 {
+  [CascadingParameter(Name = "BlazorEngineIsMobile")] private bool IsMobile { get; set; }
+
   protected override bool UsesPageLifecycle => true;
   protected virtual IReadOnlyList<GridActionDefinition<TFirstList>> CreateFirstListGridActions() => [];
   protected virtual IReadOnlyList<GridActionDefinition<TSecondList>> CreateSecondListGridActions() => [];

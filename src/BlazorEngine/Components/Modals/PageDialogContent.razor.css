@@ -1,0 +1,9 @@
+/* Routed pages fill the viewport; embedded pages let the dialog body handle scrolling. */
+.page-dialog-content ::deep .blazorengine-page {
+  height: auto;
+}
+
+.page-dialog-content ::deep .blazorengine-page-content {
+  flex: 0 0 auto;
+  overflow: visible;
+}

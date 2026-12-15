@@ -2,22 +2,14 @@
 @inherits BlazorEngineComponentBase
 
 @{
-  var pageActions = CreatePageActions();
+  var pageActions = ShowActions ? CreatePageActions() : [];
 }
 <PageTitle>@Title</PageTitle>
-<div class="card-page-root">
+<div class="card-page-root blazorengine-page">
   <div class="card-page-header">
-
-    @if (ShowActions)
-    {
-      <ActionBar Context="this" PageActions="pageActions"/>
-    }
-    else
-    {
-      <h2>@Title</h2>
-    }
+    <ActionBar Context="this" PageActions="pageActions" />
   </div>
-  <div class="card-page-content contentblock">
+  <div class="card-page-content blazorengine-page-content contentblock">
 
     <CardFields T="T"
                 @ref="Card"

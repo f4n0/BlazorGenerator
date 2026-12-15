@@ -2,22 +2,17 @@
 @typeparam TSecondList
 @inherits BlazorEngineComponentBase
 @{
-  var pageActions = CreatePageActions();
+  var pageActions = ShowActions ? CreatePageActions() : [];
   var firstGridActions = CreateFirstListGridActions();
   var secondGridActions = CreateSecondListGridActions();
 }
 <PageTitle>@Title</PageTitle>
-<div class="two-list-root">
+<div class="two-list-root blazorengine-page">
   <div class="two-list-header">
-
-    @if (ShowActions)
-    {
-      <ActionBar Context="this" PageActions="pageActions"/>
-    }
-
+    <ActionBar Context="this" PageActions="pageActions" />
   </div>
-  <div class="two-list-content contentblock">
-    <FluentMultiSplitter Orientation="Orientation.Horizontal">
+  <div class="two-list-content blazorengine-page-content contentblock">
+    <FluentMultiSplitter Orientation="@(IsMobile ? Orientation.Vertical : Orientation.Horizontal)">
       <FluentMultiSplitterPane Size="50%">
         <ListDataGrid T="TFirstList"
                       Context="this"

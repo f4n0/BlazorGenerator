@@ -1,204 +1,102 @@
-﻿using DocumentFormat.OpenXml.Drawing;
-using Microsoft.AspNetCore.Components.Web;
 using Microsoft.FluentUI.AspNetCore.Components;
 
 namespace BlazorEngine.Components.DataGrid;
 
 public partial class ListDataGrid<T>
 {
-  /// <summary>
-  ///   Tracks whether Ctrl key is currently held down.
-  /// </summary>
   private bool _ctrlPressed;
-
-  private bool _shiftPressed = false;
-
-  /// <summary>
-  ///   Tracks the SelectAll checkbox state: true = all, false = none, null = indeterminate.
-  /// </summary>
+  private bool _shiftPressed;
   private bool? _selectAll = false;
-
-  /// <summary>
-  ///   Tracks the last individually clicked item, used as the anchor for Shift+click range selection.
-  /// </summary>
   private T? _anchorItem;
-
-  /// <summary>
-  ///   A snapshot list whose reference changes whenever selection changes,
-  ///   forcing SelectColumn to re-evaluate.
-  /// </summary>
+  private HashSet<T> _selectedValues = [];
   private List<T> _selectedSnapshot = [];
 
-  // EqualityComparer<T>.Default uses IEquatable<T> when the model implements it.
-  private static bool ItemsMatch(T left, T right)
-    => EqualityComparer<T>.Default.Equals(left, right);
-
-  private bool SelectionContains(T item)
-  {
-    return Selected.Any(selectedItem => ItemsMatch(selectedItem, item));
-  }
-
-  private void AddToSelection(T item)
-  {
-    if (!SelectionContains(item))
-      Selected.Add(item);
-  }
-
-  private void RemoveFromSelection(T item)
-  {
-    var selectedItem = Selected.FirstOrDefault(existingItem => ItemsMatch(existingItem, item));
-    if (selectedItem != null)
-      Selected.Remove(selectedItem);
-  }
+  private string? GetRowClass(T item) => _selectedValues.Contains(item) ? "datagrid-selected" : null;
 
   private void ClearSelection()
   {
     Selected.Clear();
+    _anchorItem = null;
+    _selectedValues.Clear();
     _selectedSnapshot = [];
     _selectAll = false;
-    _anchorItem = null;
-  }
-
-  private bool IsVisibleItem(T item)
-  {
-    return FilteredItems.Any(visibleItem => ItemsMatch(visibleItem, item));
   }
 
   private void RefreshSelectionSnapshot()
   {
-    RefreshSelectionSnapshot(FilteredItems);
+    _selectedValues = Selected.ToHashSet();
+    var visible = FilteredItems;
+    _selectedSnapshot = _selectedValues.Count == 0 ? [] : visible.Where(_selectedValues.Contains).ToList();
+    _selectAll = _selectedSnapshot.Count == 0 ? false : _selectedSnapshot.Count == visible.Count ? true : null;
   }
 
-  private void RefreshSelectionSnapshot(IReadOnlyCollection<T> visibleItems)
+  private async Task HandleSelectionChange((T Item, bool Selected) args)
   {
-    _selectedSnapshot = [.. visibleItems.Where(SelectionContains)];
-    UpdateSelectAllState(visibleItems);
-  }
-
-  private void UpdateSelectAllState()
-  {
-    UpdateSelectAllState(FilteredItems);
-  }
-
-  private void UpdateSelectAllState(IReadOnlyCollection<T> visibleItems)
-  {
-    var totalCount = visibleItems.Count;
-    var selectedCount = visibleItems.Count(SelectionContains);
-
-    if (selectedCount == 0)
-      _selectAll = false;
-    else if (totalCount > 0 && selectedCount >= totalCount)
-      _selectAll = true;
-    else
-      _selectAll = null; // indeterminate
-  }
-
-  /// <summary>
-  ///   Handles individual row selection/deselection from the SelectColumn checkbox.
-  ///   Always acts as multi-select toggle (add/remove without clearing others).
-  /// </summary>
-  private void HandleSelectionChange((T Item, bool Selected) args)
-  {
-    if (!args.Selected && !IsVisibleItem(args.Item))
-    {
-      RefreshSelectionSnapshot();
-      return;
-    }
-
     if (args.Selected)
     {
-      AddToSelection(args.Item);
+      if (_selectedValues.Add(args.Item)) Selected.Add(args.Item);
     }
     else
     {
-      RemoveFromSelection(args.Item);
+      // The Fluent grid can deselect a row when a filter removes it from view.
+      if (!FilteredItems.Contains(args.Item)) return;
+      Selected.Remove(args.Item);
     }
 
-    SelectedChanged.InvokeAsync(Selected);
-    RefreshSelectionSnapshot();
+    await NotifySelectionChangedAsync();
   }
 
-  /// <summary>
-  ///   Handles the "Select All" checkbox in the SelectColumn header.
-  /// </summary>
-  private void HandleSelectAllChanged(bool? selectAll)
+  private async Task HandleSelectAllChanged(bool? selectAll)
   {
     if (selectAll == true)
     {
-      foreach (var visibleItem in FilteredItems)
-        AddToSelection(visibleItem);
+      foreach (var item in FilteredItems)
+        if (_selectedValues.Add(item)) Selected.Add(item);
     }
     else
     {
-      foreach (var visibleItem in FilteredItems.Where(SelectionContains).ToList())
-        RemoveFromSelection(visibleItem);
+      var visible = FilteredItems.ToHashSet();
+      for (var index = Selected.Count - 1; index >= 0; index--)
+        if (visible.Contains(Selected[index])) Selected.RemoveAt(index);
     }
 
-    SelectedChanged.InvokeAsync(Selected);
-    RefreshSelectionSnapshot();
+    await NotifySelectionChangedAsync();
   }
 
-  /// <summary>
-  ///   Handles cell click on the grid.
-  ///   Ignores clicks on the SelectColumn (those are handled by OnSelect).
-  ///   Normal click = single select. Ctrl+click = multi-select toggle.
-  /// </summary>
-  private void HandleCellClick(FluentDataGridCell<T> cell)
+  private async Task HandleCellClick(FluentDataGridCell<T> cell)
   {
-    // Skip clicks on the SelectColumn — already handled by HandleSelectionChange
-    if (cell.Column is SelectColumn<T>)
-      return;
-    
-
-    if (cell.Item == null)
-      return;
+    if (cell.Column is SelectColumn<T> || cell.Column?.Class == "datagrid-actions-column" || cell.Item is not { } item) return;
 
     if (_ctrlPressed)
     {
-      // Ctrl+click: multi-select toggle
-      if (SelectionContains(cell.Item))
-        RemoveFromSelection(cell.Item);
-      else
-        AddToSelection(cell.Item);
-
-      _anchorItem = cell.Item;
+      if (_selectedValues.Add(item)) Selected.Add(item);
+      else Selected.Remove(item);
+      _anchorItem = item;
     }
-    else if (_shiftPressed)
+    else if (_shiftPressed && _anchorItem is { } anchor)
     {
-      // Shift+click: range select from anchor to clicked item
-      if (_anchorItem != null && FilteredItems.Count > 0)
+      var visible = FilteredItems;
+      var start = visible.IndexOf(anchor);
+      var end = visible.IndexOf(item);
+      if (start >= 0 && end >= 0)
       {
-        var items = FilteredItems;
-        var anchorIndex = items.FindIndex(item => ItemsMatch(item, _anchorItem));
-        var clickedIndex = items.FindIndex(item => ItemsMatch(item, cell.Item));
-
-        if (anchorIndex >= 0 && clickedIndex >= 0)
-        {
-          var start = Math.Min(anchorIndex, clickedIndex);
-          var end = Math.Max(anchorIndex, clickedIndex);
-
-          Selected.Clear();
-          for (var i = start; i <= end; i++)
-            Selected.Add(items[i]);
-        }
-      }
-      else
-      {
-        // No anchor yet, treat as single select
         Selected.Clear();
-        Selected.Add(cell.Item);
-        _anchorItem = cell.Item;
+        for (var i = Math.Min(start, end); i <= Math.Max(start, end); i++) Selected.Add(visible[i]);
       }
     }
     else
     {
-      // Normal click: single select
       Selected.Clear();
-      Selected.Add(cell.Item);
-      _anchorItem = cell.Item;
+      Selected.Add(item);
+      _anchorItem = item;
     }
 
-    SelectedChanged.InvokeAsync(Selected);
+    await NotifySelectionChangedAsync();
+  }
+
+  private Task NotifySelectionChangedAsync()
+  {
     RefreshSelectionSnapshot();
+    return SelectedChanged.InvokeAsync(Selected);
   }
 }

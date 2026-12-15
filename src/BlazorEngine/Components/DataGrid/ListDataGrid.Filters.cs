@@ -1,160 +1,85 @@
-﻿using BlazorEngine.Models;
-using Microsoft.AspNetCore.Components;
-using Microsoft.FluentUI.AspNetCore.Components;
 using System.Text.RegularExpressions;
+using Microsoft.FluentUI.AspNetCore.Components;
 
 namespace BlazorEngine.Components.DataGrid;
 
 public partial class ListDataGrid<T>
 {
-  private List<T>? _cachedFilteredItems;
-  private IQueryable<T>? _cachedFilteredData;
-  private IEnumerable<T>? _lastDataRef;
-  private int _lastFieldFiltersHash;
-  private string _lastSearchValue = string.Empty;
-
-  private string _searchValue = string.Empty;
-
-  private List<T> FilteredItems
-  {
-    get
-    {
-      EnsureFilteredData();
-      return _cachedFilteredItems ?? [];
-    }
-  }
-
-  private IQueryable<T>? FilteredData
-  {
-    get
-    {
-      EnsureFilteredData();
-      return _cachedFilteredData;
-    }
-  }
-
+  private List<T>? _filteredItems;
+  private IQueryable<T>? _filteredData;
+  private string? _searchValue;
   private FluentTextInput? SearchBarRef { get; set; }
   private Dictionary<string, string> FieldFilters { get; } = [];
 
-  private int ComputeFiltersHash()
-  {
-    var hash = new HashCode();
-    foreach (var kvp in FieldFilters)
-    {
-      hash.Add(kvp.Key);
-      hash.Add(kvp.Value);
-    }
-
-    return hash.ToHashCode();
-  }
-
-  private string GetFilterValue(string fieldName)
-  {
-    if (FieldFilters.TryGetValue(fieldName, out var res)) return res;
-    FieldFilters[fieldName] = string.Empty;
-    return string.Empty;
-  }
-
-  private void HandleFilter(string? value, VisibleField<T> field)
-  {
-    FieldFilters[field.Name] = value ?? string.Empty;
-    InvalidateFilterCache();
-  }
+  private bool HasFilters => !string.IsNullOrWhiteSpace(_searchValue) || FieldFilters.Count > 0;
+  private List<T> FilteredItems => _filteredItems ??= FilterData();
+  private IQueryable<T> FilteredData => _filteredData ??= FilteredItems.AsQueryable();
 
   private void InvalidateFilterCache()
   {
-    _cachedFilteredItems = null;
-    _cachedFilteredData = null;
+    _filteredItems = null;
+    _filteredData = null;
   }
 
-  private void EnsureFilteredData()
+  private void HandleFilter(string? value, string field)
   {
-    var currentFiltersHash = ComputeFiltersHash();
+    if (string.IsNullOrWhiteSpace(value)) FieldFilters.Remove(field);
+    else FieldFilters[field] = value;
 
-    if (_cachedFilteredItems != null &&
-        _lastSearchValue == _searchValue &&
-        _lastFieldFiltersHash == currentFiltersHash &&
-        ReferenceEquals(_lastDataRef, Data))
-      return;
-
-    _cachedFilteredItems = FilterDataInternal();
-    _cachedFilteredData = _cachedFilteredItems.AsQueryable();
-    _lastSearchValue = _searchValue;
-    _lastFieldFiltersHash = currentFiltersHash;
-    _lastDataRef = Data;
-    RefreshSelectionSnapshot(_cachedFilteredItems);
+    FiltersChanged();
   }
 
-  private List<T> FilterDataInternal()
+  private async Task ClearFiltersAsync()
+  {
+    _searchValue = string.Empty;
+    FieldFilters.Clear();
+    FiltersChanged();
+    await FocusSearchAsync();
+  }
+
+  private void FiltersChanged()
+  {
+    InvalidateFilterCache();
+    RefreshSelectionSnapshot();
+  }
+
+  private List<T> FilterData()
   {
     if (Data is null) return [];
+    IEnumerable<T> rows = Data;
+    var search = _searchValue;
 
-    IEnumerable<T> result = Data;
-
-    // Global search
-    if (!string.IsNullOrWhiteSpace(_searchValue))
+    if (!string.IsNullOrWhiteSpace(search))
     {
-      var search = _searchValue;
-      result = result.Where(r =>
+      var fields = VisibleFields.Where(CanFilter).ToArray();
+      if (search.Length >= 2 && search[0] == '/' && search[^1] == '/')
       {
-        foreach (var field in VisibleFields)
+        Regex pattern;
+        try
         {
-          var cellValue = field.InternalGet(r)?.ToString() ?? string.Empty;
-          if (search.Length >= 2 && search.StartsWith("/") && search.EndsWith("/"))
-          {
-            //this is a regex
-            var pattern = search[1..^1]; // remove leading and trailing '/'
-
-            try
-            {
-              if (Regex.IsMatch(
-                  cellValue,
-                  pattern,
-                  RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
-              )) return true;
-            }
-            catch (ArgumentException)
-            {
-              return false; // invalid regex
-            }
-          }
-          else
-          {
-            if (cellValue.Contains(search, StringComparison.OrdinalIgnoreCase) == true) return true;
-          }
+          pattern = new Regex(search[1..^1], RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+            TimeSpan.FromMilliseconds(50));
         }
-        
-        return false;
-      });
+        catch (ArgumentException) { return []; }
+
+        rows = rows.Where(row => fields.Any(field => pattern.IsMatch(field.GetGridValue(row)?.ToString() ?? "")));
+      }
+      else
+      {
+        rows = rows.Where(row => fields.Any(field => Contains(field.GetGridValue(row), search)));
+      }
     }
 
-    // Field-specific filters
     foreach (var field in VisibleFields)
-      if (FieldFilters.TryGetValue(field.Name, out var filterValue) &&
-          !string.IsNullOrWhiteSpace(filterValue))
-      {
-        var capturedField = field;
-        var capturedFilter = filterValue;
-        result = result.Where(item =>
-        {
-          var cellValue = capturedField.InternalGet(item);
-          return cellValue?.ToString()?.Contains(capturedFilter, StringComparison.OrdinalIgnoreCase) == true;
-        });
-      }
+      if (CanFilter(field) && FieldFilters.TryGetValue(field.Name, out var filter))
+        rows = rows.Where(row => Contains(field.GetGridValue(row), filter));
 
-    return result as List<T> ?? result.ToList();
+    try { return rows as List<T> ?? rows.ToList(); }
+    catch (RegexMatchTimeoutException) { return []; }
   }
 
-  private string HandleClear(VisibleField<T> field)
-  {
-    if (string.IsNullOrWhiteSpace(GetFilterValue(field.Name))) FieldFilters[field.Name] = string.Empty;
-    InvalidateFilterCache();
-    return FieldFilters[field.Name];
-  }
+  private static bool CanFilter(Models.VisibleField<T> field) => !field.HasAsyncGetter || field.GridValue is not null;
 
-  private void HandleSearchInput()
-  {
-    if (string.IsNullOrWhiteSpace(_searchValue)) _searchValue = string.Empty;
-    InvalidateFilterCache();
-  }
+  private static bool Contains(object? value, string filter) =>
+    value?.ToString()?.Contains(filter, StringComparison.OrdinalIgnoreCase) == true;
 }
