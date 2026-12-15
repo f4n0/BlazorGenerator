@@ -1,0 +1,521 @@
+/* _content/BlazorEngine/Components/Background/ActionLogPanel.razor.rz.scp.css */
+.action-log-timestamp[b-6ic6060vzu] {
+  color: var(--colorNeutralForeground2);
+  margin-right: 0.5rem;
+}
+/* _content/BlazorEngine/Components/Background/BackgroundExecutorButton.razor.rz.scp.css */
+.bg-executor-wrapper[b-iin63j3oci]  fluent-badge-container {
+  display: flex;
+  align-items: center;
+}
+/* _content/BlazorEngine/Components/Card/CardFields.razor.rz.scp.css */
+.card-fields-container[b-43t64rwzfe] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.card-fields-container[b-43t64rwzfe]  .card-fields-main {
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--colorNeutralStroke2);
+}
+
+.card-fields-container[b-43t64rwzfe]  .card-fields-grid {
+  align-items: flex-start;
+  align-content: flex-start;
+  row-gap: 16px;
+}
+
+.card-fields-container[b-43t64rwzfe]  .card-fields-groups {
+  margin-top: 4px;
+}
+
+.card-fields-container[b-43t64rwzfe]  .card-fields-group-card {
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 0;
+}
+
+.card-fields-container[b-43t64rwzfe]  .card-fields-actions {
+  padding: 8px 0;
+  flex-shrink: 0;
+}
+/* _content/BlazorEngine/Components/DataGrid/ListDataGrid.razor.rz.scp.css */
+.datagrid-container[b-xrc8wk6f1p] {
+  height: 100%;
+}
+
+.datagrid-container[b-xrc8wk6f1p],
+.datagrid-container[b-xrc8wk6f1p]  .datagrid-keyboard-scope {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+.datagrid-toolbar[b-xrc8wk6f1p] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.datagrid-toolbar[b-xrc8wk6f1p]  .datagrid-search {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.datagrid-count[b-xrc8wk6f1p] {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--colorNeutralForeground2);
+  font-size: var(--fontSizeBase200, 12px);
+}
+
+.datagrid-table-wrapper[b-xrc8wk6f1p] {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusMedium, 4px);
+}
+
+.datagrid-table-wrapper:focus-visible[b-xrc8wk6f1p],
+.datagrid-table-wrapper[b-xrc8wk6f1p]  :focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2, currentColor);
+  outline-offset: -2px;
+}
+
+.datagrid-row-actions[b-xrc8wk6f1p] {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.datagrid-container[b-xrc8wk6f1p]  .datagrid-row-menu {
+  max-width: min(20rem, calc(100vw - 24px));
+}
+
+.datagrid-table-wrapper[b-xrc8wk6f1p]  :is(th, td) {
+  box-sizing: border-box;
+}
+
+.datagrid-table-wrapper[b-xrc8wk6f1p]  th[cell-type="columnheader"] {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 4px;
+}
+
+.datagrid-table-wrapper[b-xrc8wk6f1p]  :is(th, td)[col-select="true"] {
+  padding-block: 0 !important;
+}
+
+.datagrid-table-wrapper[b-xrc8wk6f1p]  th [col-sort-button] {
+  height: 28px;
+  min-height: 28px;
+  font-size: var(--fontSizeBase200);
+}
+
+.datagrid-table-wrapper[b-xrc8wk6f1p]  td:not([col-select="true"]) {
+  padding-inline: 12px;
+}
+
+.datagrid-table-wrapper[b-xrc8wk6f1p]  td.datagrid-actions-column {
+  padding-inline: 4px;
+}
+
+.datagrid-table-wrapper[b-xrc8wk6f1p]  tr.datagrid-selected > td {
+  background: var(--colorNeutralBackground1Selected, var(--colorNeutralBackground3));
+}
+
+.datagrid-empty[b-xrc8wk6f1p] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 6rem;
+  color: var(--colorNeutralForeground2);
+}
+
+@media (max-width: 600px) {
+  .datagrid-toolbar[b-xrc8wk6f1p]  .datagrid-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .datagrid-toolbar[b-xrc8wk6f1p]  fluent-button {
+    min-height: 40px;
+  }
+}
+/* _content/BlazorEngine/Components/Field/FormField.razor.rz.scp.css */
+.form-field-readonly[b-8te9rdyy78] {
+    padding-block: 4px;
+    overflow-wrap: anywhere;
+}
+
+.form-field-lookup[b-8te9rdyy78] {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+}
+
+.form-field-lookup[b-8te9rdyy78]  .form-field-lookup-button {
+    flex: 1;
+    min-width: 0;
+    justify-content: space-between;
+}
+/* _content/BlazorEngine/Components/Locker/UILock.razor.rz.scp.css */
+.ui-lock-message[b-744zay6mz3] {
+  padding: 16px 24px;
+  border-radius: var(--borderRadiusMedium, 4px);
+  background: #fafafa;
+  color: #242424;
+  box-shadow: var(--shadow8);
+}
+/* _content/BlazorEngine/Components/Logs/LiveLogViewport.razor.rz.scp.css */
+.blazorengine-log-viewport[b-88ubr1t8jt] {
+  min-height: 0;
+  overflow: auto;
+}
+/* _content/BlazorEngine/Components/Menu/NavMenu.razor.rz.scp.css */
+.navmenu[b-wobnbdmcmn] {
+  background: var(--colorNeutralBackground2);
+  height: 100%;
+  border-inline-end: 1px solid var(--colorNeutralStroke2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  min-width: 0;
+}
+
+.navmenu[b-wobnbdmcmn]  .navmenu-items {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.navmenu[b-wobnbdmcmn]  [aria-current="page"] {
+  font-weight: 600;
+}
+
+.navmenu-header[b-wobnbdmcmn] {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  flex-shrink: 0;
+}
+
+.navmenu-header[b-wobnbdmcmn]  .navmenu-toggle {
+  width: 32px;
+  height: 32px;
+}
+
+.navmenu-collapsed[b-wobnbdmcmn] {
+  overflow-x: hidden;
+}
+
+.navmenu-collapsed[b-wobnbdmcmn]  .fluent-nav {
+  padding-inline: 4px;
+}
+
+.navmenu-collapsed[b-wobnbdmcmn]  .fluent-navitem,
+.navmenu-collapsed[b-wobnbdmcmn]  .fluent-navcategoryitem {
+  font-size: 0;
+  min-height: 40px;
+  padding-inline: 0;
+  gap: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.navmenu-collapsed[b-wobnbdmcmn]  .fluent-navitem > .icon,
+.navmenu-collapsed[b-wobnbdmcmn]  .fluent-navcategoryitem > .icon {
+  flex: none;
+  margin: 0;
+}
+
+.navmenu-collapsed[b-wobnbdmcmn]  .fluent-navitem.active::after,
+.navmenu-collapsed[b-wobnbdmcmn]  .fluent-navcategoryitem.active::after {
+  inset-inline-start: 0;
+  margin-inline-start: 0;
+}
+
+.navmenu-collapsed[b-wobnbdmcmn]  .expand-icon,
+.navmenu-collapsed[b-wobnbdmcmn]  .fluent-navsubitemgroup {
+  display: none;
+}
+
+.navmenu-footer[b-wobnbdmcmn] {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.navmenu-footer[b-wobnbdmcmn]  .navmenu-footer-links {
+  padding-bottom: 0;
+}
+/* _content/BlazorEngine/Components/Modals/PageDialogContent.razor.rz.scp.css */
+/* Routed pages fill the viewport; embedded pages let the dialog body handle scrolling. */
+.page-dialog-content[b-15stnpj799]  .blazorengine-page {
+  height: auto;
+}
+
+.page-dialog-content[b-15stnpj799]  .blazorengine-page-content {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.page-dialog-actions[b-15stnpj799] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* _content/BlazorEngine/Components/PageAction/ActionBar.razor.rz.scp.css */
+.actionbar-wrapper[b-fi7f4mva1x] {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--colorNeutralStroke2);
+}
+
+.actionbar-title[b-fi7f4mva1x] {
+  flex: 0 1 auto;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--colorNeutralForeground1);
+  font-size: var(--fontSizeBase500, 20px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.actionbar[b-fi7f4mva1x] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 40px;
+}
+
+.actionbar[b-fi7f4mva1x]  .actionbar-overflow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.actionbar-item[b-fi7f4mva1x] {
+  flex-shrink: 0;
+}
+
+.actionbar-item[b-fi7f4mva1x]  fluent-button[appearance="outline"] > svg,
+.actionbar-wrapper[b-fi7f4mva1x]  .actionbar-overflow-action > svg {
+  color: var(--colorBrandForeground1);
+}
+
+@media (max-width: 600px) {
+  .actionbar-wrapper[b-fi7f4mva1x] {
+    display: grid;
+    gap: 4px;
+  }
+}
+/* _content/BlazorEngine/Components/Pickers/ChoicePicker.razor.rz.scp.css */
+.engine-picker[b-rif5lxpd45] {
+  box-sizing: border-box;
+  width: min(32rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 12px;
+  background: var(--colorNeutralBackground1, Canvas);
+  color: var(--colorNeutralForeground1, CanvasText);
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusLarge, 8px);
+  box-shadow: var(--shadow16);
+}
+
+.engine-picker[b-rif5lxpd45]::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.engine-picker-header[b-rif5lxpd45] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.engine-picker-header h2[b-rif5lxpd45] {
+  margin: 0;
+  font-size: var(--fontSizeBase400, 16px);
+}
+
+.engine-picker-search[b-rif5lxpd45] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--colorNeutralBackground2, Canvas);
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: var(--borderRadiusMedium, 4px);
+}
+
+.engine-picker-search:focus-visible[b-rif5lxpd45] {
+  outline: 2px solid var(--colorStrokeFocus2, currentColor);
+  outline-offset: -2px;
+}
+
+.engine-picker-results[b-rif5lxpd45] {
+  max-height: min(55dvh, 24rem);
+  overflow: auto;
+  margin-top: 8px;
+}
+
+.engine-picker-option[b-rif5lxpd45] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--borderRadiusMedium, 4px);
+  cursor: pointer;
+}
+
+.engine-picker-option[aria-selected="true"][b-rif5lxpd45],
+.engine-picker-option:hover:not(:disabled)[b-rif5lxpd45] {
+  background: var(--colorNeutralBackground1Selected, var(--colorNeutralBackground3));
+}
+
+.engine-picker-option:disabled[b-rif5lxpd45] {
+  opacity: .6;
+  cursor: default;
+}
+
+.engine-picker-label[b-rif5lxpd45] {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.engine-picker-group[b-rif5lxpd45],
+.engine-picker-empty[b-rif5lxpd45] {
+  color: var(--colorNeutralForeground2);
+}
+/* _content/BlazorEngine/DynamicComponents/BlazorEngineApp.razor.rz.scp.css */
+.app-error-center[b-2tu7va2i5a] {
+  text-align: center;
+}
+/* _content/BlazorEngine/DynamicComponents/DynamicMainLayout.razor.rz.scp.css */
+.layout-header[b-aq81zavskm] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  gap: 8px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.layout-header-start[b-aq81zavskm] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.layout-header-progress[b-aq81zavskm] {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.layout-header-progress[b-aq81zavskm]  fluent-progress-bar {
+  display: block;
+  width: 100%;
+  border-radius: 0;
+  background: var(--colorNeutralBackground4, #e0e0e0);
+}
+
+.layout-header-progress[b-aq81zavskm]  fluent-progress-bar::part(indicator) {
+  background: var(--colorBrandForeground1, #005a9e);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-header-progress[b-aq81zavskm]  fluent-progress-bar::part(indicator) {
+    animation: none;
+  }
+}
+
+.layout-application-name[b-aq81zavskm] {
+  justify-self: center;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layout-header-toolbar[b-aq81zavskm] {
+  justify-self: end;
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.layout-header[b-aq81zavskm]  fluent-button[icon-only] {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+}
+
+.layout-content[b-aq81zavskm] {
+  display: flex;
+  flex-direction: column;
+  flex-flow: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .layout-header[b-aq81zavskm] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+
+  .layout-application-name[b-aq81zavskm] {
+    max-width: 100%;
+  }
+}
+/* _content/BlazorEngine/Layouts/CardPage.razor.rz.scp.css */
+.card-page-content[b-6e2av1n15w] {
+  overflow: auto;
+}
+/* _content/BlazorEngine/Layouts/TwoList.razor.rz.scp.css */
+.two-list-content[b-h9ikj2uf3f] {
+  overflow: hidden;
+}
+/* _content/BlazorEngine/Layouts/Worksheet.razor.rz.scp.css */
+.worksheet-card[b-ns8tetwyec] {
+  flex: 0 1 auto;
+  max-height: 50%;
+  overflow: auto;
+}

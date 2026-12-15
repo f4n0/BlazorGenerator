@@ -1,0 +1,156 @@
+body {
+  font-family: var(--fontFamilyBase, "Segoe UI", sans-serif);
+  font-size: var(--fontSizeBase300, 14px);
+  line-height: var(--lineHeightBase300, 20px);
+  color: var(--colorNeutralForeground1);
+  background: var(--colorNeutralBackground1);
+  margin: 0;
+}
+
+.main {
+  height: calc(100dvh - 45px);
+  color: var(--colorNeutralForeground1);
+}
+
+.blazorengine-layout .layout-header-area {
+  position: relative;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--colorNeutralStroke2);
+}
+
+.blazorengine-layout .layout-main-area {
+  padding: 12px 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.blazorengine-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  gap: 12px;
+}
+
+.blazorengine-page-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+.blazorengine-log-entry {
+  box-sizing: border-box;
+  height: 26px;
+  margin: 0;
+  padding: 3px 4px;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--colorNeutralForeground1);
+}
+
+.blazorengine-log-entry[data-level="warning"] {
+  color: var(--colorStatusWarningForeground2, var(--colorNeutralForeground1));
+}
+
+.blazorengine-log-entry[data-level="error"] {
+  color: var(--colorStatusDangerForeground1, var(--colorNeutralForeground1));
+}
+
+.blazorengine-log-entry[data-level="verbose"] {
+  color: var(--colorNeutralForeground2, var(--colorNeutralForeground1));
+}
+
+.blazorengine-inline-feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+}
+
+.blazorengine-inline-error {
+  color: var(--colorStatusDangerForeground1, var(--colorNeutralForeground1));
+}
+
+@media (max-width: 600px) {
+  .main {
+    flex-direction: column !important;
+    row-gap: 0 !important;
+  }
+
+  .navmenu {
+    width: 100%;
+  }
+
+  .blazorengine-layout .layout-main-area {
+    padding: 8px;
+  }
+}
+
+.blazorengine-layout fluent-drawer[hamburger] fluent-drawer-body > div:not([slot]) {
+  height: 100%;
+  min-height: 0;
+}
+
+
+fluent-text-input::part(control), fluent-text-input::part(root) {
+  cursor: default;
+}
+
+fluent-checkbox::part(control), fluent-checkbox::part(root) {
+  cursor: default;
+}
+
+.form-field-input {
+  width: 100%;
+}
+
+.form-field-control {
+  box-sizing: border-box;
+}
+
+.form-field-custom > [slot="input"]:has(> fluent-checkbox),
+.form-field-control > [slot="input"]:has(> fluent-checkbox) {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+fluent-dialog.blazorengine-dialog::part(dialog),
+fluent-drawer.blazorengine-dialog::part(dialog) {
+  box-sizing: border-box;
+}
+
+fluent-dialog[fuib].blazorengine-dialog fluent-dialog-body[fuib].blazorengine-dialog-body {
+  padding: 24px;
+  box-sizing: border-box;
+  min-height: 0;
+  max-height: calc(100dvh - 2rem);
+}
+
+/* Let the log viewport, not the dialog content, own scrolling. */
+.blazorengine-log-body::part(content),
+.blazorengine-log-body > div:not([slot]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.blazorengine-log-body::part(content) {
+  overflow: hidden;
+}
+
+fluent-drawer[fuib].blazorengine-dialog fluent-drawer-body[fuib].blazorengine-dialog-body:not([scrollable])::part(header) {
+  padding: 24px;
+}
+
+fluent-drawer[fuib].blazorengine-dialog fluent-drawer-body[fuib].blazorengine-dialog-body:not([scrollable])::part(content) {
+  padding: 0 24px 24px;
+}
+
+fluent-drawer[fuib].blazorengine-dialog fluent-drawer-body[fuib].blazorengine-dialog-body:not([scrollable])::part(footer) {
+  padding: 24px;
+}
